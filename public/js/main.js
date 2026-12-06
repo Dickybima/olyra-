@@ -91,7 +91,7 @@
 
   /* ---------------- SCROLL-LIT TEXT ---------------- */
   var scrubEl = $("#scrub-text");
-  var golden = ["KLIEO", "QUANTUM", "muse", "Elysium,", "Elysium", "Model", "Context", "Protocol."];
+  var golden = ["KLIEO", "QUANTUM", "agent", "Elysium,", "Elysium", "Model", "Context", "Protocol."];
   scrubEl.innerHTML = scrubEl.textContent.trim().split(/\s+/).map(function (w) {
     return '<span class="w' + (golden.indexOf(w) > -1 ? " gold" : "") + '">' + w + "</span>";
   }).join(" ");

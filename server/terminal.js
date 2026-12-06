@@ -24,7 +24,7 @@ export async function runCommand(input, ctx) {
       out.push(
         L("sys", "invocations:"),
         L("", "  scan <CA> [chain]         token safety score, bundles & warnings"),
-        L("", "  tools                     list the muse's MCP tools"),
+        L("", "  tools                     list Klieo's MCP tools"),
         L("", "  status                    live Elysium network state"),
         L("", "  block [number]            read a block (latest if omitted)"),
         L("", "  balance <0x…>             native balance of an address"),
@@ -59,10 +59,6 @@ export async function runCommand(input, ctx) {
       for (const w of r.warnings.filter((w) => w.level !== "info").slice(0, 8)) out.push(L(w.level === "danger" ? "err" : "sys", `  ${w.level === "danger" ? "⚠" : "•"} ${w.text}`));
       if (m?.url) out.push(L("sys", `  ${m.url}`));
       out.push(L("sys", "  " + r.disclaimer));
-      muse = r.verdict === "SAFE" ? "The signs are calm. Still, the chronicle never promises tomorrow."
-        : r.verdict === "CAUTION" ? "Tread carefully — the omens are mixed."
-        : r.verdict === "RISKY" ? "Many warnings gather around this token. I would not trust it lightly."
-        : "Danger. The chronicle has seen this pattern end badly.";
       break;
     }
     case "status": {
@@ -102,7 +98,6 @@ export async function runCommand(input, ctx) {
       out.push(L("tool", "→ tools/call klieo_chronicle_remember"));
       const e = await call("klieo_chronicle_remember", { text: arg }, ctx);
       out.push(L("ok", `✓ chronicle #${e.index} sealed · ${e.hash.slice(0, 16)}…`));
-      muse = "I will remember.";
       break;
     }
     case "recall": {
