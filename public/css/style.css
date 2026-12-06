@@ -627,3 +627,10 @@ code.inline { font-family: var(--f-mono); font-size: .85em; font-style: normal; 
   .scan-head { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .scan-name { justify-content: center; }
 }
+.btn-x span { font-size: 15px; margin-right: 6px; font-family: system-ui, sans-serif; }
+.btn-x b { font-weight: inherit; }
+@media (max-width: 900px) {
+  .nav-cta .btn-x { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+  .btn-x span { margin: 0; }
+  .btn-x-text { display: none; }
+}

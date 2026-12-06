@@ -180,7 +180,9 @@
   /* ---------------- CONNECT / LINKS / NAV ---------------- */
   var origin = API || (location.protocol.indexOf("http") === 0 ? location.origin : "http://localhost:8787");
   $("#mcp-url").textContent = JSON.stringify(origin + "/mcp");
-  if (SITE.xUrl) { var x = $("#x-link"); x.href = SITE.xUrl; x.hidden = false; }
+  var x = $("#x-link");
+  if (SITE.xUrl) x.href = SITE.xUrl;
+  else { x.removeAttribute("target"); x.title = "Coming soon"; x.addEventListener("click", function (e) { e.preventDefault(); }); }
   var toggle = $("#nav-toggle");
   toggle.addEventListener("click", function () {
     var open = !nav.classList.contains("open");
