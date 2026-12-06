@@ -1,6 +1,7 @@
 // The website terminal: parses a command line and runs the matching tool.
 import { TOOLS, toolByName } from "./tools.js";
 import { config } from "./config.js";
+import { oracleConfigured } from "./oracle.js";
 
 const call = (name, args, ctx) => toolByName[name].run(args, ctx);
 const L = (cls, text) => ({ cls, text });
@@ -10,6 +11,9 @@ export async function runCommand(input, ctx) {
   const [cmdRaw, ...rest] = line.split(/\s+/);
   const cmd = (cmdRaw || "").toLowerCase();
   const arg = rest.join(" ").trim();
+  // A bare contract address (pasted on its own, optionally with a chain) is a token scan.
+  const isAddr = /^(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(cmdRaw || "");
+  if (isAddr && rest.length <= 1) return runCommand(`scan ${line}`, ctx);
   const out = [];
   let muse = null;
 
@@ -134,6 +138,14 @@ export async function runCommand(input, ctx) {
       break;
     }
     default: {
+      if (!oracleConfigured()) {
+        out.push(
+          L("err", `✗ "${cmdRaw}" is not a command, and free-form questions need the oracle (Claude), which is not configured on this server.`),
+          L("sys", "  owner: add ANTHROPIC_API_KEY in the server's environment variables and redeploy."),
+          L("sys", "  meanwhile try: scan <CA> · status · block · balance <0x…> · recall · help"),
+        );
+        break;
+      }
       out.push(L("tool", "→ tools/call klieo_oracle_reason"));
       const r = await call("klieo_oracle_reason", { prompt: line }, ctx);
       muse = r.answer;
