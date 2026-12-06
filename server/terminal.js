@@ -1,7 +1,6 @@
 // The website terminal: parses a command line and runs the matching tool.
 import { TOOLS, toolByName } from "./tools.js";
 import { config } from "./config.js";
-import { oracleConfigured } from "./oracle.js";
 
 const call = (name, args, ctx) => toolByName[name].run(args, ctx);
 const L = (cls, text) => ({ cls, text });
@@ -33,10 +32,9 @@ export async function runCommand(input, ctx) {
         L("", "  remember <text>           write to chronicle memory"),
         L("", "  recall [keywords]         search chronicle memory"),
         L("", "  verify                    check the chronicle hash chain"),
-        L("", "  council <question>        convene three sub-agents"),
         L("", "  bind <https://…/mcp>      discover another MCP server's tools"),
         L("", "  clear                     clear the screen"),
-        L("", "  …anything else is a question for the oracle.")
+        L("", "  tip: paste a contract address on its own to scan it")
       );
       break;
     case "tools":
@@ -120,15 +118,6 @@ export async function runCommand(input, ctx) {
       out.push(v.ok ? L("ok", `✓ ${v.entries} entries intact${v.head ? " · head " + v.head.slice(0, 16) + "…" : ""}`) : L("sys", `✗ chain broken at entry #${v.brokenAt}`));
       break;
     }
-    case "council": {
-      if (!arg) throw new Error("Usage: council <question>");
-      out.push(L("tool", "→ tools/call klieo_council_convene"));
-      const r = await call("klieo_council_convene", { question: arg }, ctx);
-      for (const v of r.voices) out.push(L("sys", `  ◆ ${v.name}`), L("", "    " + v.text.replace(/\n+/g, "\n    ")));
-      out.push(L("ok", "✓ council verdict"));
-      muse = r.verdict;
-      break;
-    }
     case "bind": {
       if (!arg) throw new Error("Usage: bind <https://…/mcp>");
       out.push(L("tool", `→ tools/call klieo_mcp_bind { url: "${arg}" }`));
@@ -137,19 +126,11 @@ export async function runCommand(input, ctx) {
       for (const t of r.tools.slice(0, 30)) out.push(L("", `  ${t.name}  ${t.description}`));
       break;
     }
-    default: {
-      if (!oracleConfigured()) {
-        out.push(
-          L("err", `✗ "${cmdRaw}" is not a command, and free-form questions need the oracle, which is turned off on this server.`),
-          L("sys", "  owner: remove KLIEO_FREE_LLM=off, or set a free GROQ_API_KEY, and redeploy."),
-          L("sys", "  meanwhile try: scan <CA> · status · block · balance <0x…> · recall · help"),
-        );
-        break;
-      }
-      out.push(L("tool", "→ tools/call klieo_oracle_reason"));
-      const r = await call("klieo_oracle_reason", { prompt: line }, ctx);
-      muse = r.answer;
-    }
+    default:
+      out.push(
+        L("err", `✗ unknown command: ${cmdRaw}`),
+        L("sys", "  type `help` for the list · paste a contract address to scan a token"),
+      );
   }
   return { lines: out, muse };
 }

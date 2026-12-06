@@ -19,6 +19,4 @@ export const config = {
   elysiumSymbol: process.env.ELYSIUM_NATIVE_SYMBOL || "HYPE",
   elysiumExplorer: process.env.ELYSIUM_EXPLORER_URL || "",
 
-  // Per-IP budget for tools that call the oracle LLM (oracle / council). See server/oracle.js for providers.
-  llmPerIpPer10Min: Number(process.env.KLIEO_LLM_LIMIT || 20),
 };

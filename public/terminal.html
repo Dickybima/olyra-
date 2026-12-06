@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Terminal — KLIEO QUANTUM</title>
-  <meta name="description" content="The live KLIEO QUANTUM console: scan tokens, read Elysium, write to the chronicle and speak to the muse — every command calls the same MCP tools." />
+  <meta name="description" content="The live KLIEO QUANTUM console: scan tokens, read Elysium and write to the chronicle — every command calls the same MCP tools." />
   <meta name="theme-color" content="#16271e" />
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -38,7 +38,6 @@
           <div><dt>Server</dt><dd id="st-server"><i class="dot"></i>connecting…</dd></div>
           <div><dt>Network</dt><dd id="st-net">—</dd></div>
           <div><dt>Block</dt><dd id="st-block">—</dd></div>
-          <div><dt>Oracle</dt><dd id="st-oracle">—</dd></div>
           <div><dt>Memory</dt><dd id="st-mem">—</dd></div>
           <div><dt>Chronicles</dt><dd id="st-chr">—</dd></div>
           <div><dt>MCP tools</dt><dd id="st-tools">—</dd></div>
@@ -67,12 +66,6 @@
           <button type="button" data-cmd="verify">verify</button>
         </div>
         <div class="tp-group">
-          <h3>The Muse</h3>
-          <button type="button" data-fill="council ">council <span>&lt;question&gt;</span></button>
-          <button type="button" data-fill="">ask <span>anything, in any language</span></button>
-          <button type="button" data-cmd="forget">forget <span>reset conversation</span></button>
-        </div>
-        <div class="tp-group">
           <h3>MCP</h3>
           <button type="button" data-cmd="tools">tools</button>
           <button type="button" data-fill="bind https://">bind <span>&lt;https url&gt;</span></button>
@@ -98,7 +91,7 @@
       <div class="term-body" id="term-body" aria-live="polite"></div>
       <form class="term-input" id="term-form" autocomplete="off">
         <span class="prompt">❯</span>
-        <input id="term-in" type="text" spellcheck="false" placeholder="ask klieo anything…  (try: help, or scan <CA>)" aria-label="Terminal input" autofocus />
+        <input id="term-in" type="text" spellcheck="false" placeholder="type a command or paste a contract address…  (try: help)" aria-label="Terminal input" autofocus />
         <button class="btn btn--gold btn--sm" type="submit">Invoke</button>
       </form>
     </section>
@@ -123,7 +116,6 @@
           var s = $("#st-server"); s.className = "ok"; s.innerHTML = '<i class="dot"></i>live';
           set("#st-net", st.network.name + (st.network.chainId ? " · " + st.network.chainId : ""));
           set("#st-block", st.network.ok ? st.network.block.toLocaleString("en-US") : "unreachable", st.network.ok ? "" : "bad");
-          set("#st-oracle", st.oracle ? "ready" : "not configured", st.oracle ? "" : "warn");
           set("#st-mem", st.memory === "ephemeral" ? "ephemeral (no Redis)" : st.memory, st.memory === "ephemeral" ? "warn" : "");
           set("#st-chr", String(st.chronicles));
           set("#st-tools", String(st.tools));

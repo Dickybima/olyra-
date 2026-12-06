@@ -8,7 +8,6 @@ import { registerTools, toolCatalog, TOOLS } from "./tools.js";
 import { runCommand, networkInfo } from "./terminal.js";
 import * as chronicle from "./chronicle.js";
 import * as elysium from "./elysium.js";
-import { oracleConfigured, oracleName } from "./oracle.js";
 import { storageKind } from "./chronicle.js";
 
 const startedAt = Date.now();
@@ -40,7 +39,7 @@ app.use(["/api", "/mcp"], (req, res, next) => {
 function buildServer(ctx) {
   const server = new McpServer(
     { name: "klieo-quantum", title: "KLIEO QUANTUM", version: "1.0.0" },
-    { instructions: `Klieo is an MCP agent on the ${config.elysiumName} network: oracle reasoning, a hash-chained chronicle memory, a council of sub-agents, MCP binding, and read/simulate access to Elysium.` }
+    { instructions: `Klieo is an MCP agent on the ${config.elysiumName} network: token safety scans (score, bundles, warnings), a hash-chained chronicle memory, MCP binding, and read/simulate access to Elysium.` }
   );
   registerTools(server, ctx);
   return server;
@@ -72,8 +71,6 @@ app.get("/api/stats", async (req, res) => {
   res.json({
     tools: TOOLS.length,
     chronicles: await chronicle.count(),
-    oracle: oracleConfigured(),
-    oracleProvider: oracleName(),
     memory: storageKind(),
     network: { ...networkInfo(), ...net },
     uptimeSec: Math.round((Date.now() - startedAt) / 1000),
@@ -92,10 +89,10 @@ app.get("/api/scan", async (req, res) => {
 });
 
 app.post("/api/terminal", async (req, res) => {
-  const { input, history } = req.body || {};
+  const { input } = req.body || {};
   if (typeof input !== "string") return res.status(400).json({ error: "input must be a string" });
   try {
-    const result = await runCommand(input, { ip: req.ip, history: Array.isArray(history) ? history : [] });
+    const result = await runCommand(input, { ip: req.ip });
     res.json(result);
   } catch (err) {
     res.json({ lines: [{ cls: "err", text: "✗ " + (err.message || String(err)) }], muse: null });

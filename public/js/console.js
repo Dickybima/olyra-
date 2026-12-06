@@ -25,7 +25,6 @@
   function mount(o) {
     var body = o.body, form = o.form, input = o.input, badge = o.badge;
     var busy = false;
-    var chatHistory = (o.persist && store("sessionStorage", "klieo:chat")) || [];
     var past = (o.persist && store("localStorage", "klieo:past")) || [];
     var pastIdx = past.length;
 
@@ -57,15 +56,10 @@
       if (o.persist) store("localStorage", "klieo:past", past);
       var low = q.toLowerCase();
       if (low === "clear" || low === "cls") { clear(); return Promise.resolve(); }
-      if (low === "forget") {
-        chatHistory = []; if (o.persist) store("sessionStorage", "klieo:chat", chatHistory);
-        line("❯ " + q, "u"); line("conversation context cleared (the chronicle is untouched).", "sys"); line("");
-        return Promise.resolve();
-      }
       busy = true; input.disabled = true;
       line("❯ " + q, "u");
       var pending = line("  …", "sys pending");
-      return api("/api/terminal", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ input: q, history: chatHistory.slice(-8) }) })
+      return api("/api/terminal", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ input: q }) })
         .then(function (res) {
           body.removeChild(pending);
           var p = Promise.resolve();
@@ -73,12 +67,7 @@
             p = p.then(function () { return wait(i ? 60 : 0); }).then(function () { line(l.text, l.cls); });
           });
           return p.then(function () {
-            if (res.muse) {
-              chatHistory.push({ role: "user", content: q }, { role: "assistant", content: res.muse });
-              chatHistory = chatHistory.slice(-16);
-              if (o.persist) store("sessionStorage", "klieo:chat", chatHistory);
-              return type("“" + res.muse + "”", "muse");
-            }
+            if (res.muse) return type("“" + res.muse + "”", "muse");
           }).then(function () { if (o.onResult) o.onResult(q, res); });
         })
         .catch(function (err) {
@@ -106,7 +95,7 @@
     line("KLIEO QUANTUM · MCP console", "sys");
     var ready = api("/api/stats").then(function (st) {
       if (badge) { badge.textContent = "live"; badge.className = "term-badge live"; }
-      line("bound to " + st.network.name + (st.network.ok ? " · block " + st.network.block.toLocaleString("en-US") : " · RPC unreachable") + " · oracle " + (st.oracle ? "ready" : "not configured") + " · memory " + (st.memory || "file"), "sys");
+      line("bound to " + st.network.name + (st.network.ok ? " · block " + st.network.block.toLocaleString("en-US") : " · RPC unreachable") + " · memory " + (st.memory || "file"), "sys");
       if (st.memory === "ephemeral") line("note: no Redis configured — chronicle memory resets when the server sleeps", "sys");
       return st;
     }, function () {
@@ -114,7 +103,7 @@
       line("server unreachable — the /api backend is not running on this host", "err");
       return null;
     }).then(function (st) {
-      line("type `help` to begin" + (o.persist ? " · ↑/↓ history · ctrl+L clear · `forget` resets the conversation" : "") + ".", "sys");
+      line("type `help` to begin" + (o.persist ? " · ↑/↓ history · ctrl+L clear" : "") + ".", "sys");
       line("");
       if (o.onStats) o.onStats(st);
       return st;

@@ -2,12 +2,11 @@
 import * as z from "zod/v4";
 import * as chronicle from "./chronicle.js";
 import * as elysium from "./elysium.js";
-import * as oracle from "./oracle.js";
 import { listRemoteTools } from "./bind.js";
 import { config } from "./config.js";
 import { scanToken } from "./token.js";
 
-// Simple per-IP budgets: LLM-backed tools and token scans (which call several outside APIs).
+// Simple per-IP budget for token scans (which call several outside APIs).
 function bucket(limit, message) {
   const hits = new Map();
   return (ip = "unknown", cost = 1) => {
@@ -18,7 +17,6 @@ function bucket(limit, message) {
     hits.set(ip, list);
   };
 }
-const chargeLlm = bucket(config.llmPerIpPer10Min, "The muse needs a moment — oracle limit reached for your address. Try again in a few minutes.");
 const chargeScan = bucket(Number(process.env.KLIEO_SCAN_LIMIT || 30), "Scan limit reached for your address — try again in a few minutes.");
 
 export const TOOLS = [
@@ -32,22 +30,6 @@ export const TOOLS = [
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
     run: async ({ address, chain }, ctx) => { chargeScan(ctx.ip); return scanToken(address, chain); },
-  },
-  {
-    name: "klieo_oracle_reason",
-    title: "Oracle · Reason",
-    description: "Ask Klieo a question. She answers with a free open LLM, drawing on relevant chronicle memory.",
-    inputSchema: { prompt: z.string().min(1).max(4000).describe("The question or task for the muse") },
-    annotations: { readOnlyHint: true, openWorldHint: true },
-    run: async ({ prompt }, ctx) => { chargeLlm(ctx.ip); return { answer: await oracle.reason(prompt, ctx.history || []) }; },
-  },
-  {
-    name: "klieo_council_convene",
-    title: "Council · Convene",
-    description: "Convene three specialist sub-agents (Historian, Strategist, Guardian) on a question and return their voices plus Klieo's verdict.",
-    inputSchema: { question: z.string().min(1).max(4000).describe("The decision or question to put before the council") },
-    annotations: { readOnlyHint: true, openWorldHint: true },
-    run: async ({ question }, ctx) => { chargeLlm(ctx.ip, 4); return oracle.convene(question); },
   },
   {
     name: "klieo_chronicle_remember",
