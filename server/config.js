@@ -19,10 +19,6 @@ export const config = {
   elysiumSymbol: process.env.ELYSIUM_NATIVE_SYMBOL || "HYPE",
   elysiumExplorer: process.env.ELYSIUM_EXPLORER_URL || "",
 
-  // Claude (the oracle). Credentials: ANTHROPIC_API_KEY or an `ant auth login` profile.
-  model: process.env.KLIEO_MODEL || "claude-opus-5-5",
-  effort: process.env.KLIEO_EFFORT || "low",
-
-  // Per-IP budget for tools that call Claude (oracle / council).
+  // Per-IP budget for tools that call the oracle LLM (oracle / council). See server/oracle.js for providers.
   llmPerIpPer10Min: Number(process.env.KLIEO_LLM_LIMIT || 20),
 };

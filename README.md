@@ -10,21 +10,21 @@ npm install
 ```
 
 ```bash
-cp .env.example .env   # then fill in ANTHROPIC_API_KEY (or run: ant auth login)
+cp .env.example .env   # optional: add a free GROQ_API_KEY
 ```
 
 ```bash
 node --env-file=.env server/index.js
 ```
 
-Open http://localhost:8787. Without Claude credentials, everything works except the oracle and the council.
+Open http://localhost:8787. Everything works without any API key: the oracle and council use a free LLM (Pollinations, keyless) unless you add a free `GROQ_API_KEY`, `OPENROUTER_API_KEY` or `GEMINI_API_KEY`.
 
 ## The MCP tools
 
 | Tool | What it does |
 |---|---|
 | `klieo_token_scan` | Token research by contract address: 0–100 safety score, verdict, bundle detection, holders and warnings |
-| `klieo_oracle_reason` | Answers with Claude, drawing on chronicle memory |
+| `klieo_oracle_reason` | Answers with a free LLM (Groq / OpenRouter / Gemini key, or keyless Pollinations), drawing on chronicle memory |
 | `klieo_council_convene` | Three sub-agents (Historian, Strategist, Guardian) and a verdict |
 | `klieo_chronicle_remember` / `recall` / `verify` | Hash-chained memory stored in `data/chronicles.json` |
 | `klieo_mcp_bind` | Lists the tools of another public MCP server (https only, private IPs refused) |
@@ -53,7 +53,7 @@ Send a contract address (Solana mint or EVM `0x…`) from the website's **Token 
 
 - `ELYSIUM_RPC_URL`: which Elysium RPC to read. Default is Kinetiq's Elysium (`https://rpc.elysium.kinetiq.xyz`). Point it at another EVM RPC if you mean a different Elysium chain.
 - `KLIEO_ALLOWED_HOSTS`: set to your domain in production.
-- `KLIEO_LLM_LIMIT`: per-IP budget for Claude calls (protects your bill).
+- `KLIEO_LLM_LIMIT`: per-IP budget for oracle calls (keeps the free tier from being drained).
 - `SOLANA_RPC_URL`, `KLIEO_BUNDLE_MAX_PAGES`, `KLIEO_SCAN_LIMIT`: Token Oracle tuning (see above).
 - `/terminal`: the full-page console (deep links: `/terminal?q=status`, `/terminal?ca=<address>`).
 - `public/js/site-config.js`: your X/Twitter URL (the icon stays hidden while empty) and an optional separate API base.
@@ -64,7 +64,7 @@ The repo is ready for Vercel: `public/` is served as the static site and `api/in
 
 In the Vercel project, **Settings → Environment Variables**, add:
 
-- `ANTHROPIC_API_KEY`: turns on the oracle and the council.
+- Optional `GROQ_API_KEY` (free): faster oracle and council. Without it the free keyless Pollinations model is used.
 - `ELYSIUM_RPC_URL` (optional): another Elysium RPC.
 - **Redis for memory:** Vercel's file system is wiped between invocations, so connect an **Upstash Redis** store from the Vercel Marketplace (Storage tab). It sets `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `_TOKEN`), and the chronicle uses it automatically. Without it, memory still works but resets whenever the function sleeps.
 

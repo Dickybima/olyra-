@@ -140,8 +140,8 @@ export async function runCommand(input, ctx) {
     default: {
       if (!oracleConfigured()) {
         out.push(
-          L("err", `✗ "${cmdRaw}" is not a command, and free-form questions need the oracle (Claude), which is not configured on this server.`),
-          L("sys", "  owner: add ANTHROPIC_API_KEY in the server's environment variables and redeploy."),
+          L("err", `✗ "${cmdRaw}" is not a command, and free-form questions need the oracle, which is turned off on this server.`),
+          L("sys", "  owner: remove KLIEO_FREE_LLM=off, or set a free GROQ_API_KEY, and redeploy."),
           L("sys", "  meanwhile try: scan <CA> · status · block · balance <0x…> · recall · help"),
         );
         break;

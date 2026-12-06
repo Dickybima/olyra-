@@ -7,7 +7,7 @@ import { listRemoteTools } from "./bind.js";
 import { config } from "./config.js";
 import { scanToken } from "./token.js";
 
-// Simple per-IP budgets: Claude-backed tools and token scans (which call several outside APIs).
+// Simple per-IP budgets: LLM-backed tools and token scans (which call several outside APIs).
 function bucket(limit, message) {
   const hits = new Map();
   return (ip = "unknown", cost = 1) => {
@@ -36,7 +36,7 @@ export const TOOLS = [
   {
     name: "klieo_oracle_reason",
     title: "Oracle · Reason",
-    description: "Ask Klieo a question. She answers with Claude, drawing on relevant chronicle memory.",
+    description: "Ask Klieo a question. She answers with a free open LLM, drawing on relevant chronicle memory.",
     inputSchema: { prompt: z.string().min(1).max(4000).describe("The question or task for the muse") },
     annotations: { readOnlyHint: true, openWorldHint: true },
     run: async ({ prompt }, ctx) => { chargeLlm(ctx.ip); return { answer: await oracle.reason(prompt, ctx.history || []) }; },

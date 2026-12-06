@@ -8,7 +8,7 @@ import { registerTools, toolCatalog, TOOLS } from "./tools.js";
 import { runCommand, networkInfo } from "./terminal.js";
 import * as chronicle from "./chronicle.js";
 import * as elysium from "./elysium.js";
-import { oracleConfigured } from "./oracle.js";
+import { oracleConfigured, oracleName } from "./oracle.js";
 import { storageKind } from "./chronicle.js";
 
 const startedAt = Date.now();
@@ -73,6 +73,7 @@ app.get("/api/stats", async (req, res) => {
     tools: TOOLS.length,
     chronicles: await chronicle.count(),
     oracle: oracleConfigured(),
+    oracleProvider: oracleName(),
     memory: storageKind(),
     network: { ...networkInfo(), ...net },
     uptimeSec: Math.round((Date.now() - startedAt) / 1000),
