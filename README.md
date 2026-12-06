@@ -55,6 +55,7 @@ Send a contract address (Solana mint or EVM `0x…`) from the website's **Token 
 - `KLIEO_ALLOWED_HOSTS`: set to your domain in production.
 - `KLIEO_LLM_LIMIT`: per-IP budget for Claude calls (protects your bill).
 - `SOLANA_RPC_URL`, `KLIEO_BUNDLE_MAX_PAGES`, `KLIEO_SCAN_LIMIT`: Token Oracle tuning (see above).
+- `/terminal`: the full-page console (deep links: `/terminal?q=status`, `/terminal?ca=<address>`).
 - `public/js/site-config.js`: your X/Twitter URL (the icon stays hidden while empty) and an optional separate API base.
 
 ## Deploy on Vercel
