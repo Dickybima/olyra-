@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Codex — KLIEO QUANTUM</title>
+  <meta name="description" content="Every MCP tool KLIEO QUANTUM exposes, with its inputs, and how to connect." />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .codex { padding: 150px 0 120px; }
+    .codex .logo-lg { width: 120px; height: 120px; display: block; margin: 0 auto 26px; }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 40px 0 70px; }
+    .toc a { font-family: var(--f-mono); font-size: 12px; padding: 6px 12px; border-radius: 99px; border: 1px solid rgba(176,138,67,.35); color: var(--sage); background: rgba(255,255,255,.5); }
+    .tool { padding: 34px 0; border-top: 1px solid rgba(176,138,67,.22); display: grid; grid-template-columns: 260px 1fr; gap: 30px; }
+    .tool h3 { font-family: var(--f-mono); font-weight: 500; font-size: 15px; margin: 4px 0 0; color: var(--sage); word-break: break-word; }
+    .tool .t { font-family: var(--f-display); font-size: 11px; letter-spacing: .25em; text-transform: uppercase; color: var(--gold); }
+    .tool p { margin: 0 0 14px; color: var(--ink-soft); }
+    .params { width: 100%; border-collapse: collapse; font-size: 16px; }
+    .params td { padding: 8px 10px 8px 0; border-bottom: 1px dashed rgba(176,138,67,.2); vertical-align: top; }
+    .params td:first-child { font-family: var(--f-mono); font-size: 13px; white-space: nowrap; color: var(--ink); }
+    .params em { font-style: normal; font-family: var(--f-mono); font-size: 11px; color: var(--gold-3); margin-left: 6px; }
+    .none { font-style: italic; color: var(--ink-faint); }
+    .codex h2.sec { font-family: var(--f-display); font-weight: 400; font-size: 30px; margin: 90px 0 10px; text-align: center; }
+    .codex .codeblock { margin-top: 30px; }
+    .back { position: fixed; top: 18px; left: clamp(18px,5vw,64px); z-index: 10; }
+    @media (max-width: 720px) { .tool { grid-template-columns: 1fr; gap: 10px; } }
+  </style>
+</head>
+<body>
+  <a class="btn btn--ghost btn--sm back" href="./">← Return to Elysium</a>
+  <main class="section parchment codex">
+    <div class="wrap narrow">
+      <div class="center">
+        <img class="logo-lg" src="assets/img/logo-klieo.svg" alt="KLIEO QUANTUM" />
+        <p class="kicker">The Codex</p>
+        <h1 class="display">Gifts of the Muse</h1>
+        <div class="rule"></div>
+        <p class="sub">Every tool below is served live by this KLIEO server over the Model Context Protocol at <code class="inline" id="ep">/mcp</code>.</p>
+      </div>
+      <nav class="toc" id="toc"></nav>
+      <div id="tools"><p class="center none">Reading the codex…</p></div>
+
+      <h2 class="sec">Summoning Klieo</h2>
+      <p class="center sub">Add this to your MCP client configuration (Claude Desktop, Claude Code, IDEs or your own agent):</p>
+      <div class="codeblock"><div class="code-head"><span>mcp.json</span></div><pre><code id="cfg"></code></pre></div>
+      <p class="center sub">Claude Code users can also run:</p>
+      <div class="codeblock"><div class="code-head"><span>terminal</span></div><pre><code id="cli"></code></pre></div>
+    </div>
+  </main>
+  <script src="js/site-config.js"></script>
+  <script>
+    (function () {
+      var SITE = window.KLIEO_SITE || {};
+      var API = (SITE.apiBase || "").replace(/\/$/, "");
+      var origin = API || (location.protocol.indexOf("http") === 0 ? location.origin : "http://localhost:8787");
+      var ep = origin + "/mcp";
+      document.getElementById("ep").textContent = ep;
+      document.getElementById("cfg").textContent = JSON.stringify({ mcpServers: { "klieo-quantum": { type: "http", url: ep } } }, null, 2);
+      document.getElementById("cli").textContent = "claude mcp add --transport http klieo-quantum " + ep;
+      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+      fetch(API + "/api/tools").then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (data) {
+        var box = document.getElementById("tools"), toc = document.getElementById("toc");
+        box.textContent = "";
+        data.tools.forEach(function (t) {
+          var a = el("a", "", t.name); a.href = "#" + t.name; toc.appendChild(a);
+          var sec = el("section", "tool"); sec.id = t.name;
+          var left = el("div"); left.appendChild(el("div", "t", t.title)); left.appendChild(el("h3", "", t.name));
+          var right = el("div"); right.appendChild(el("p", "", t.description));
+          var props = (t.inputSchema && t.inputSchema.properties) || {}, req = (t.inputSchema && t.inputSchema.required) || [];
+          var keys = Object.keys(props);
+          if (!keys.length) right.appendChild(el("p", "none", "No inputs."));
+          else {
+            var tb = el("table", "params");
+            keys.forEach(function (k) {
+              var tr = el("tr"), td1 = el("td", "", k), td2 = el("td", "", props[k].description || "");
+              td1.appendChild(el("em", "", (props[k].type || (props[k].anyOf ? "any" : "")) + (req.indexOf(k) > -1 ? "" : " · optional")));
+              tr.appendChild(td1); tr.appendChild(td2); tb.appendChild(tr);
+            });
+            right.appendChild(tb);
+          }
+          sec.appendChild(left); sec.appendChild(right); box.appendChild(sec);
+        });
+      }).catch(function () {
+        document.getElementById("tools").innerHTML = '<p class="center none">The KLIEO server is offline — start it with <code class="inline">npm start</code> to read the live codex.</p>';
+      });
+    })();
+  </script>
+</body>
+</html>

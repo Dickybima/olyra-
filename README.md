@@ -1,27 +1,69 @@
 # KLIEO QUANTUM
 
-Landing site for **KLIEO QUANTUM** — an autonomous MCP agent built on the Elysium network.
-Theme: marble & gold colonnade (3D, scroll-driven) + engraved sage-green "Kleio" muse footage.
+An autonomous **MCP agent** built on the **Elysium** network, with its own landing site.
+One Node server serves the website, the website's live terminal, and a real MCP endpoint at `/mcp`.
 
-## Run locally
-The 3D scene loads as an ES module, so serve the folder over HTTP (opening `index.html` directly shows a still fallback):
+## Quick start
 
 ```bash
-python3 -m http.server 8000
+npm install
 ```
 
-Then open http://localhost:8000.
+```bash
+cp .env.example .env   # then fill in ANTHROPIC_API_KEY (or run: ant auth login)
+```
+
+```bash
+node --env-file=.env server/index.js
+```
+
+Open http://localhost:8787. Without Claude credentials, everything works except the oracle and the council.
+
+## The MCP tools
+
+| Tool | What it does |
+|---|---|
+| `klieo_oracle_reason` | Answers with Claude, drawing on chronicle memory |
+| `klieo_council_convene` | Three sub-agents (Historian, Strategist, Guardian) and a verdict |
+| `klieo_chronicle_remember` / `recall` / `verify` | Hash-chained memory stored in `data/chronicles.json` |
+| `klieo_mcp_bind` | Lists the tools of another public MCP server (https only, private IPs refused) |
+| `elysium_network_status` / `get_block` / `get_balance` | Live reads over Elysium JSON-RPC |
+| `elysium_tx_simulate` | `eth_call` and gas estimate. Nothing is signed or broadcast |
+
+Connect a client:
+
+```bash
+claude mcp add --transport http klieo-quantum http://localhost:8787/mcp
+```
+
+The website's **Codex** page (`/codex`) lists every tool live from the server.
+
+## Configuration (`.env`)
+
+- `ELYSIUM_RPC_URL`: which Elysium RPC to read. Default is Kinetiq's Elysium (`https://rpc.elysium.kinetiq.xyz`). Point it at another EVM RPC if you mean a different Elysium chain.
+- `KLIEO_ALLOWED_HOSTS`: set to your domain in production.
+- `KLIEO_LLM_LIMIT`: per-IP budget for Claude calls (protects your bill).
+- `public/js/site-config.js`: your X/Twitter URL (the icon stays hidden while empty) and an optional separate API base.
+
+## Deploy
+
+```bash
+docker build -t klieo-quantum .
+```
+
+```bash
+docker run -p 8787:8787 --env-file .env -v klieo-data:/data klieo-quantum
+```
+
+## Brand
+
+- Primary logo: `public/assets/img/logo-klieo.svg`, a laurel-crowned **K** monogram with a quantum orbit (regenerate with `python3 scripts/make-logo.py`).
+- Favicon: `favicon.svg` (the K alone, legible at 16px).
+- Secondary emblem: the Kleio portrait medallion (`kleio-face.jpg`), used at large sizes only.
 
 ## Structure
-- `index.html` — page sections (intro, hero, muse, cinema, capabilities, terminal, Elysium, connect)
-- `css/style.css` — theme tokens and layout
-- `js/main.js` — intro, scroll effects, reveal, simulated terminal
-- `js/temple.js` — three.js colonnade, gate and quantum orb
-- `vendor/three.module.min.js` — three.js r170
-- `assets/video/kleio-muse.mp4` — looping muse clip cut from the brand video
-- `assets/img/` — posters and sigil
 
-## To customise
-- Stats in section I and the terminal replies are placeholders / simulated.
-- Replace `https://YOUR-KLIEO-ENDPOINT/mcp` in the Connect section with the real MCP endpoint.
-- Set the X/Twitter link and "Read the Codex" link in `index.html`.
+```
+server/   index.js (express + /mcp + /api) · tools.js · terminal.js · oracle.js · chronicle.js · elysium.js · bind.js
+public/   index.html · codex.html · 404.html · css/ · js/ (main.js, temple.js three.js scene, site-config.js) · assets/ · vendor/three
+```

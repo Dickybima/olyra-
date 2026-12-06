@@ -75,8 +75,6 @@
         var el = e.target, sib = $$(".reveal", el.parentElement), idx = sib.indexOf(el);
         el.style.transitionDelay = Math.min(idx, 6) * 0.08 + "s";
         el.classList.add("in"); io.unobserve(el);
-        var b = $("[data-count]", el) || (el.matches("[data-count]") ? el : null);
-        if (b) countUp(b);
       }
     });
   }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
@@ -127,96 +125,136 @@
     }
   }
 
-  /* ---------------- TERMINAL (simulated) ---------------- */
-  var body = $("#term-body"), form = $("#term-form"), input = $("#term-in");
-  var busy = false, block = 1284031 + Math.floor((Date.now() / 6000) % 5000);
+  /* ---------------- API ---------------- */
+  var SITE = window.KLIEO_SITE || {};
+  var API = (SITE.apiBase || "").replace(/\/$/, "");
+  function api(path, opts) {
+    return fetch(API + path, opts).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  /* ---------------- LIVE STATS ---------------- */
+  var statEls = {};
+  $$("[data-stat]").forEach(function (el) { statEls[el.dataset.stat] = el; });
+  var netLive = $("#net-live");
+  var statsShown = false;
+  function setStat(key, val, animate) {
+    var el = statEls[key]; if (!el) return;
+    if (typeof val !== "number") { el.textContent = val; return; }
+    if (animate) { el.dataset.count = val; countUp(el); } else el.textContent = val.toLocaleString("en-US");
+  }
+  function loadStats() {
+    return api("/api/stats").then(function (st) {
+      var first = !statsShown; statsShown = true;
+      setStat("tools", st.tools, first);
+      setStat("chronicles", st.chronicles, first);
+      if (st.network.ok) {
+        setStat("block", st.network.block, first);
+        netLive.className = "net-live ok";
+        netLive.lastElementChild.textContent = st.network.name + " · chain " + st.network.chainId + " · block " + st.network.block.toLocaleString("en-US");
+      } else {
+        setStat("block", "offline");
+        netLive.className = "net-live down";
+        netLive.lastElementChild.textContent = st.network.name + " RPC unreachable";
+      }
+      return st;
+    }).catch(function () {
+      ["tools", "chronicles", "block"].forEach(function (k) { setStat(k, "—"); });
+      netLive.className = "net-live down";
+      netLive.lastElementChild.textContent = "KLIEO server offline";
+      return null;
+    });
+  }
+  var statsPromise = loadStats();
+  setInterval(loadStats, 15000);
+
+  /* ---------------- TERMINAL (live) ---------------- */
+  var body = $("#term-body"), form = $("#term-form"), input = $("#term-in"), badge = $("#term-badge");
+  var busy = false, chatHistory = [], past = [], pastIdx = 0;
   function line(text, cls) { var d = document.createElement("div"); d.className = "ln " + (cls || ""); d.textContent = text; body.appendChild(d); body.scrollTop = body.scrollHeight; return d; }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, reduced ? 0 : ms); }); }
   function type(text, cls) {
-    var d = line("", (cls || "") + " caret"), i = 0;
+    var d = line("", (cls || "") + " caret"), i = 0, step = Math.max(1, Math.round(text.length / 400));
     return new Promise(function (res) {
-      (function step() {
-        if (reduced) { d.textContent = text; i = text.length; }
+      (function tick() {
+        if (reduced) i = text.length;
         d.textContent = text.slice(0, i); body.scrollTop = body.scrollHeight;
-        if (i++ < text.length) setTimeout(step, 14 + Math.random() * 18); else { d.classList.remove("caret"); res(); }
+        if (i < text.length) { i += step; setTimeout(tick, 12 + Math.random() * 14); } else { d.classList.remove("caret"); res(); }
       })();
     });
   }
-  var scripts = {
-    help: [
-      ["sys", "available invocations:"],
-      ["", "  tools        — list the muse's MCP tools"],
-      ["", "  status       — read Elysium network state"],
-      ["", "  recall       — recall a chronicle from memory"],
-      ["", "  council      — convene specialist sub-agents"],
-      ["", "  …or ask anything in plain words."]
-    ],
-    tools: [
-      ["tool", "→ tools/list"],
-      ["ok", "✓ 6 tools bound from klieo-quantum"],
-      ["", "  klieo.chronicle.recall   klieo.oracle.reason"],
-      ["", "  klieo.mcp.bind           klieo.council.convene"],
-      ["", "  elysium.tx.simulate      elysium.attest.write"],
-      ["muse", "“Six gifts, and all of them yours to call.”"]
-    ],
-    status: function () {
-      block += 3 + Math.floor(Math.random() * 6);
-      return [
-        ["tool", "→ tools/call elysium.network.status"],
-        ["ok", "✓ { network: \"elysium\", block: " + block.toLocaleString("en-US") + ", finality: \"sealed\", peers: " + (96 + Math.floor(Math.random() * 30)) + " }"],
-        ["muse", "“The fields of Elysium are calm. Every block is sealed.”"]
-      ];
-    },
-    recall: [
-      ["tool", "→ tools/call klieo.chronicle.recall { query: \"last ritual\" }"],
-      ["ok", "✓ chronicle #0x7a3…e91 · attested on Elysium"],
-      ["", "  intent: rebalance treasury · outcome: simulated, awaiting consent"],
-      ["muse", "“I remember. You asked me to wait for your word before acting.”"]
-    ],
-    council: [
-      ["tool", "→ tools/call klieo.council.convene { agents: 3 }"],
-      ["sys", "  ◆ Historian  — gathering context…"],
-      ["sys", "  ◆ Strategist — reasoning across 12 paths…"],
-      ["sys", "  ◆ Guardian   — checking risk & consent…"],
-      ["ok", "✓ council verdict reached in 3 rounds"],
-      ["muse", "“Three voices, one answer. Shall I write it to the chronicle?”"]
-    ]
-  };
-  var aliases = { "tools/list": "tools", "list tools": "tools", "elysium status": "status", "recall chronicle": "recall", "convene council": "council" };
-  function respond(q) {
-    var key = aliases[q.toLowerCase()] || q.toLowerCase().split(" ")[0];
-    var s = scripts[key];
-    if (typeof s === "function") s = s();
-    if (!s) s = [
-      ["tool", "→ tools/call klieo.oracle.reason { prompt: " + JSON.stringify(q.slice(0, 60)) + " }"],
-      ["sys", "  collapsing " + (6 + Math.floor(Math.random() * 10)) + " reasoning paths…"],
-      ["muse", "“This is a preview of my voice. Bind me to your MCP client and I will answer in full.”"]
-    ];
-    return s;
-  }
   function run(q) {
-    if (busy || !q) return; busy = true;
+    q = (q || "").trim();
+    if (busy || !q) return;
+    if (q.toLowerCase() === "clear") { body.textContent = ""; return; }
+    busy = true; input.disabled = true;
+    past.push(q); pastIdx = past.length;
     line("❯ " + q, "u");
-    var steps = respond(q.trim());
-    var p = Promise.resolve();
-    steps.forEach(function (s, i) {
-      p = p.then(function () { return wait(i === 0 ? 220 : 380); }).then(function () { return s[0] === "muse" ? type(s[1], "muse") : line(s[1], s[0]); });
-    });
-    p.then(function () { line(""); busy = false; });
+    var pending = line("  …", "sys");
+    api("/api/terminal", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ input: q, history: chatHistory.slice(-8) }) })
+      .then(function (res) {
+        body.removeChild(pending);
+        var p = Promise.resolve();
+        (res.lines || []).forEach(function (l, i) {
+          p = p.then(function () { return wait(i ? 90 : 0); }).then(function () { line(l.text, l.cls); });
+        });
+        return p.then(function () {
+          if (res.muse) {
+            chatHistory.push({ role: "user", content: q }, { role: "assistant", content: res.muse });
+            return type("“" + res.muse + "”", "muse");
+          }
+        }).then(function () { if (/^remember\b/i.test(q)) loadStats(); });
+      })
+      .catch(function () {
+        if (pending.parentNode) body.removeChild(pending);
+        line("✗ The KLIEO server did not answer. Start it with `npm start` and reload.", "err");
+      })
+      .then(function () { line(""); busy = false; input.disabled = false; input.focus({ preventScroll: true }); });
   }
-  form.addEventListener("submit", function (e) { e.preventDefault(); var q = input.value.trim(); input.value = ""; run(q); });
-  $$(".term-chips button").forEach(function (b) { b.addEventListener("click", function () { run(b.textContent); }); });
-  line("KLIEO QUANTUM · MCP console · demo build", "sys");
-  line("session bound to elysium · responses in this preview are simulated", "sys");
-  line("type `help` to begin.", "sys");
-  line("");
+  form.addEventListener("submit", function (e) { e.preventDefault(); var q = input.value; input.value = ""; run(q); });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowUp" && pastIdx > 0) { pastIdx--; input.value = past[pastIdx]; e.preventDefault(); }
+    else if (e.key === "ArrowDown") { pastIdx = Math.min(past.length, pastIdx + 1); input.value = past[pastIdx] || ""; e.preventDefault(); }
+  });
+  $$(".term-chips button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (b.dataset.fill) { input.value = b.dataset.fill; input.focus(); }
+      else run(b.textContent);
+    });
+  });
+  line("KLIEO QUANTUM · MCP console", "sys");
+  statsPromise.then(function (st) {
+    if (st) {
+      badge.textContent = "live"; badge.className = "term-badge live";
+      line("bound to " + st.network.name + (st.network.ok ? " · block " + st.network.block.toLocaleString("en-US") : " · RPC unreachable") + " · oracle " + (st.oracle ? "ready" : "not configured"), "sys");
+    } else {
+      badge.textContent = "offline"; badge.className = "term-badge off";
+      line("server offline — run `npm start` to wake the muse", "err");
+    }
+    line("type `help` to begin.", "sys");
+    line("");
+  });
+
+  /* ---------------- CONNECT / LINKS / NAV ---------------- */
+  var origin = API || (location.protocol.indexOf("http") === 0 ? location.origin : "http://localhost:8787");
+  $("#mcp-url").textContent = JSON.stringify(origin + "/mcp");
+  if (SITE.xUrl) { var x = $("#x-link"); x.href = SITE.xUrl; x.hidden = false; }
+  var toggle = $("#nav-toggle");
+  toggle.addEventListener("click", function () {
+    var open = !nav.classList.contains("open");
+    nav.classList.toggle("open", open); toggle.setAttribute("aria-expanded", String(open));
+  });
+  $$("#nav-links a").forEach(function (a) { a.addEventListener("click", function () { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }); });
 
   /* ---------------- COPY ---------------- */
   $("#copy-btn").addEventListener("click", function () {
     var b = this;
-    navigator.clipboard.writeText($("#mcp-config").innerText).then(function () {
-      b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy"; }, 1600);
-    });
+    var text = $("#mcp-config").innerText;
+    var done = function () { b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy"; }, 1600); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done);
+    else { var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); document.body.removeChild(t); done(); }
   });
 
   onScroll();
