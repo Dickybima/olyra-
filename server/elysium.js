@@ -113,3 +113,38 @@ export async function simulate({ from, to, value = "0", data = "0x" }) {
   }
   return out;
 }
+
+// ---- ERC-20 introspection (used by the token scanner for Elysium tokens) ----
+function decodeString(hex) {
+  if (!hex || hex === "0x") return null;
+  const h = hex.slice(2);
+  try {
+    if (h.length >= 128) {
+      const len = parseInt(h.slice(64, 128), 16);
+      return Buffer.from(h.slice(128, 128 + len * 2), "hex").toString("utf8").replace(/\0/g, "") || null;
+    }
+    return Buffer.from(h, "hex").toString("utf8").replace(/\0/g, "").trim() || null; // bytes32 names
+  } catch { return null; }
+}
+const callData = (to, data) => rpc("eth_call", [{ to, data }, "latest"]).catch(() => null);
+
+export async function erc20Info(address) {
+  if (!isAddress(address)) throw new Error("Not an EVM address.");
+  const code = await rpc("eth_getCode", [address, "latest"]);
+  if (!code || code === "0x") return { isContract: false };
+  const [name, symbol, decimals, supply, owner] = await Promise.all([
+    callData(address, "0x06fdde03"), callData(address, "0x95d89b41"), callData(address, "0x313ce567"),
+    callData(address, "0x18160ddd"), callData(address, "0x8da5cb5b"),
+  ]);
+  const dec = decimals && decimals !== "0x" ? Number(BigInt(decimals)) : 18;
+  return {
+    isContract: true,
+    codeSize: (code.length - 2) / 2,
+    name: decodeString(name),
+    symbol: decodeString(symbol),
+    decimals: dec,
+    totalSupply: supply && supply !== "0x" ? formatUnits(BigInt(supply), dec) : null,
+    owner: owner && owner.length >= 66 ? "0x" + owner.slice(-40) : null,
+    isProxyLike: /363d3d373d3d3d363d73/.test(code) || code.length < 400,
+  };
+}

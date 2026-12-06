@@ -23,6 +23,7 @@ Open http://localhost:8787. Without Claude credentials, everything works except 
 
 | Tool | What it does |
 |---|---|
+| `klieo_token_scan` | Token research by contract address: 0–100 safety score, verdict, bundle detection, holders and warnings |
 | `klieo_oracle_reason` | Answers with Claude, drawing on chronicle memory |
 | `klieo_council_convene` | Three sub-agents (Historian, Strategist, Guardian) and a verdict |
 | `klieo_chronicle_remember` / `recall` / `verify` | Hash-chained memory stored in `data/chronicles.json` |
@@ -38,11 +39,22 @@ claude mcp add --transport http klieo-quantum http://localhost:8787/mcp
 
 The website's **Codex** page (`/codex`) lists every tool live from the server.
 
+## Token Oracle (`klieo_token_scan`)
+
+Send a contract address (Solana mint or EVM `0x…`) from the website's **Token Scan** section, the terminal (`scan <CA> [chain]`), `GET /api/scan?address=<CA>&chain=<optional>`, or any MCP client.
+
+- **Sources (no API keys):** DexScreener (market), RugCheck (Solana risks, holders, insiders, LP), GoPlus (contract security), Honeypot.is (buy/sell simulation on Ethereum, BSC and Base), Solana RPC and Elysium RPC (on-chain reads).
+- **Score:** starts at 100; every warning subtracts a penalty, and critical findings (honeypot, active mint or freeze authority, rugged) cap it. 80+ SAFE, 60+ CAUTION, 40+ RISKY, below 40 DANGER.
+- **Bundle detection (Solana):** finds the launch slot and the wallets that bought in it or the next slot (the footprint of a Jito bundle or coordinated snipe), how much they took and still hold, and how much the dev bought. Works for tokens up to about 7 days old on the public RPC; set `SOLANA_RPC_URL` to a dedicated RPC (Helius, QuickNode…) for speed and deeper history. Older tokens and EVM chains fall back to a "near-identical holder cluster" heuristic.
+- Elysium tokens get on-chain checks only (no public security APIs cover that chain yet).
+- Automated research from public data — not financial advice.
+
 ## Configuration (`.env`)
 
 - `ELYSIUM_RPC_URL`: which Elysium RPC to read. Default is Kinetiq's Elysium (`https://rpc.elysium.kinetiq.xyz`). Point it at another EVM RPC if you mean a different Elysium chain.
 - `KLIEO_ALLOWED_HOSTS`: set to your domain in production.
 - `KLIEO_LLM_LIMIT`: per-IP budget for Claude calls (protects your bill).
+- `SOLANA_RPC_URL`, `KLIEO_BUNDLE_MAX_PAGES`, `KLIEO_SCAN_LIMIT`: Token Oracle tuning (see above).
 - `public/js/site-config.js`: your X/Twitter URL (the icon stays hidden while empty) and an optional separate API base.
 
 ## Deploy on Vercel

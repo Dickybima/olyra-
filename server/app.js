@@ -79,6 +79,17 @@ app.get("/api/stats", async (req, res) => {
   });
 });
 
+app.get("/api/scan", async (req, res) => {
+  const { address, chain } = req.query;
+  if (typeof address !== "string" || !address.trim()) return res.status(400).json({ error: "address is required" });
+  try {
+    const { toolByName } = await import("./tools.js");
+    res.json(await toolByName.klieo_token_scan.run({ address: address.trim(), chain: typeof chain === "string" && chain ? chain : undefined }, { ip: req.ip }));
+  } catch (err) {
+    res.status(422).json({ error: err.message || String(err) });
+  }
+});
+
 app.post("/api/terminal", async (req, res) => {
   const { input, history } = req.body || {};
   if (typeof input !== "string") return res.status(400).json({ error: "input must be a string" });

@@ -565,3 +565,65 @@ code.inline { font-family: var(--f-mono); font-size: .85em; font-style: normal; 
   .medallion { position: relative; top: auto; right: auto; margin: 0 auto 50px; width: 170px; height: 170px; }
 }
 [hidden] { display: none !important; }
+
+/* ---------- Token Oracle ---------- */
+.scan-form { display: flex; gap: 10px; max-width: 860px; margin: 40px auto 0; flex-wrap: wrap; }
+.scan-form input, .scan-form select { font-family: var(--f-mono); font-size: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(176,138,67,.45); background: rgba(255,255,255,.75); color: var(--ink); }
+.scan-form input { flex: 1 1 320px; min-width: 0; }
+.scan-form input:focus, .scan-form select:focus { outline: 2px solid var(--gold-2); outline-offset: 1px; }
+.scan-form button[disabled] { opacity: .6; cursor: progress; }
+.scan-out { max-width: 1100px; margin: 34px auto 0; }
+.scan-loading { display: flex; gap: 14px; align-items: center; justify-content: center; color: var(--ink-soft); font-style: italic; padding: 30px; }
+.scan-loading i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--gold-2); border-top-color: transparent; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.scan-err { text-align: center; color: #9b2c2c; font-family: var(--f-mono); font-size: 14px; }
+.scan-head { --tone: var(--sage); display: grid; grid-template-columns: 150px 1fr; gap: 28px; align-items: center; padding: 26px; border-radius: 20px; background: rgba(255,255,255,.7); border: 1px solid rgba(176,138,67,.3); box-shadow: 0 20px 50px -30px rgba(29,31,34,.4); }
+.scan--safe { --tone: #2f7a4f; } .scan--caution { --tone: #b08a1f; } .scan--risky { --tone: #c0612b; } .scan--danger { --tone: #a32a2a; }
+.gauge-wrap { position: relative; width: 150px; height: 150px; }
+.gauge { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge circle { fill: none; stroke-width: 10; }
+.g-bg { stroke: rgba(176,138,67,.18); }
+.g-fg { stroke: var(--tone); stroke-linecap: round; transition: stroke-dashoffset 1.2s var(--ease); }
+.gauge-num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.gauge-num b { font-family: var(--f-display); font-size: 44px; font-weight: 500; color: var(--tone); line-height: 1; }
+.gauge-num span { font-family: var(--f-mono); font-size: 11px; color: var(--ink-faint); }
+.scan-name { display: flex; align-items: center; gap: 12px; }
+.scan-name img { border-radius: 50%; object-fit: cover; }
+.scan-name h3 { font-family: var(--f-display); font-weight: 500; font-size: 24px; margin: 0; word-break: break-word; }
+.verdict { display: inline-block; margin-top: 8px; padding: 4px 14px; border-radius: 99px; background: var(--tone); color: #fff; font-family: var(--f-display); letter-spacing: .2em; font-size: 12px; }
+.scan-meta { font-family: var(--f-mono); font-size: 12px; color: var(--ink-soft); margin: 10px 0 14px; word-break: break-all; }
+.sstats { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.sstat { padding: 8px 12px; border-radius: 10px; background: rgba(236,230,217,.6); }
+.sstat span { display: block; font-family: var(--f-sans); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); }
+.sstat b { font-family: var(--f-mono); font-weight: 500; font-size: 15px; }
+.stats--sm { margin: 12px 0; } .stats--sm .sstat b { font-size: 13px; }
+.scan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+.scan-card { padding: 22px; border-radius: 18px; background: rgba(255,255,255,.62); border: 1px solid rgba(176,138,67,.25); font-size: 16px; min-width: 0; }
+.scan-card.bad { border-color: rgba(163,42,42,.45); background: rgba(255,240,236,.7); }
+.scan-card h4 { font-family: var(--f-display); font-weight: 500; font-size: 13px; letter-spacing: .25em; text-transform: uppercase; color: var(--gold-3); margin: 0 0 14px; }
+.scan-card p { margin: 0 0 8px; }
+.muted { color: var(--ink-faint); font-style: italic; } .small { font-size: 13px; }
+.warn, .check { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed rgba(176,138,67,.2); line-height: 1.35; }
+.warn i, .check i { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-family: var(--f-mono); font-size: 12px; color: #fff; background: var(--sage-2); }
+.warn--danger i, .ck--fail i { background: #a32a2a; }
+.warn--warn i, .ck--warn i { background: #c08a1f; }
+.ck--pass i { background: #2f7a4f; }
+.ck--unknown i { background: var(--ink-faint); }
+.check b { display: block; font-family: var(--f-sans); font-size: 13px; font-weight: 500; }
+.check span { font-size: 15px; color: var(--ink-soft); }
+.bundle-status { display: inline-block; font-family: var(--f-display); font-size: 12px; letter-spacing: .2em; padding: 4px 12px; border-radius: 99px; margin-bottom: 10px; background: var(--sage-3); color: var(--sage-ink); }
+.bs--detected { background: #a32a2a; color: #fff; } .bs--suspected { background: #c08a1f; color: #fff; } .bs--unavailable { background: var(--parch-3); color: var(--ink-soft); }
+.mini { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mini td { padding: 5px 6px 5px 0; border-bottom: 1px dashed rgba(176,138,67,.2); }
+.mono { font-family: var(--f-mono); font-size: 12px; }
+.holder { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; padding: 4px 0; font-size: 13px; }
+.holder .bar { height: 6px; border-radius: 3px; background: rgba(176,138,67,.15); overflow: hidden; }
+.holder .bar i { display: block; height: 100%; background: var(--gold); }
+.holder b { font-family: var(--f-mono); font-weight: 500; font-size: 12px; white-space: nowrap; }
+.scan-foot { text-align: center; font-size: 14px; color: var(--ink-faint); margin-top: 22px; }
+.scan-foot a { color: var(--gold-3); }
+@media (max-width: 820px) {
+  .scan-grid { grid-template-columns: 1fr; }
+  .scan-head { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .scan-name { justify-content: center; }
+}

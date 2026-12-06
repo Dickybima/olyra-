@@ -5,20 +5,34 @@ import * as elysium from "./elysium.js";
 import * as oracle from "./oracle.js";
 import { listRemoteTools } from "./bind.js";
 import { config } from "./config.js";
+import { scanToken } from "./token.js";
 
-// Simple per-IP budget for Claude-backed tools.
-const llmHits = new Map();
-function chargeLlm(ip = "unknown", cost = 1) {
-  const now = Date.now(), win = 10 * 60 * 1000;
-  const list = (llmHits.get(ip) || []).filter((t) => now - t < win);
-  if (list.length + cost > config.llmPerIpPer10Min) {
-    throw new Error("The muse needs a moment — oracle limit reached for your address. Try again in a few minutes.");
-  }
-  for (let i = 0; i < cost; i++) list.push(now);
-  llmHits.set(ip, list);
+// Simple per-IP budgets: Claude-backed tools and token scans (which call several outside APIs).
+function bucket(limit, message) {
+  const hits = new Map();
+  return (ip = "unknown", cost = 1) => {
+    const now = Date.now(), win = 10 * 60 * 1000;
+    const list = (hits.get(ip) || []).filter((t) => now - t < win);
+    if (list.length + cost > limit) throw new Error(message);
+    for (let i = 0; i < cost; i++) list.push(now);
+    hits.set(ip, list);
+  };
 }
+const chargeLlm = bucket(config.llmPerIpPer10Min, "The muse needs a moment — oracle limit reached for your address. Try again in a few minutes.");
+const chargeScan = bucket(Number(process.env.KLIEO_SCAN_LIMIT || 30), "Scan limit reached for your address — try again in a few minutes.");
 
 export const TOOLS = [
+  {
+    name: "klieo_token_scan",
+    title: "Token Oracle · Scan",
+    description: "Research a token by contract address (Solana mint or EVM 0x…): market data, contract safety (mint/freeze authority, honeypot, taxes, owner privileges), liquidity lock, holder concentration, insider wallets and bundle detection at launch. Returns a 0–100 safety score, a verdict (SAFE / CAUTION / RISKY / DANGER) and warnings. Not financial advice.",
+    inputSchema: {
+      address: z.string().min(32).max(64).describe("Contract address / mint (CA)"),
+      chain: z.string().max(20).optional().describe("Optional chain: solana, ethereum, base, bsc, arbitrum, polygon, elysium… (auto-detected if omitted)"),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+    run: async ({ address, chain }, ctx) => { chargeScan(ctx.ip); return scanToken(address, chain); },
+  },
   {
     name: "klieo_oracle_reason",
     title: "Oracle · Reason",

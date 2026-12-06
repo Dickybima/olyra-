@@ -20,6 +20,7 @@ export async function runCommand(input, ctx) {
     case "?":
       out.push(
         L("sys", "invocations:"),
+        L("", "  scan <CA> [chain]         token safety score, bundles & warnings"),
         L("", "  tools                     list the muse's MCP tools"),
         L("", "  status                    live Elysium network state"),
         L("", "  block [number]            read a block (latest if omitted)"),
@@ -39,6 +40,29 @@ export async function runCommand(input, ctx) {
       out.push(L("tool", "→ tools/list"), L("ok", `✓ ${TOOLS.length} tools bound from klieo-quantum`));
       for (const t of TOOLS) out.push(L("", `  ${t.name.padEnd(26)} ${t.description.split(".")[0]}`));
       break;
+    case "scan":
+    case "ca":
+    case "check": {
+      const [ca, chain] = rest;
+      if (!ca) throw new Error("Usage: scan <contract address> [chain]");
+      out.push(L("tool", `→ tools/call klieo_token_scan { address: "${ca}"${chain ? `, chain: "${chain}"` : ""} }`));
+      const r = await call("klieo_token_scan", { address: ca, chain }, ctx);
+      const name = `${r.token.name || "Unknown"} (${r.token.symbol || "?"})`;
+      out.push(L(r.score >= 60 ? "ok" : "err", `${r.score >= 80 ? "✓" : r.score >= 40 ? "!" : "✗"} ${name} · ${r.token.chain} · score ${r.score}/100 · ${r.verdict}`));
+      const m = r.market;
+      if (m) out.push(L("", `  price $${m.priceUsd ?? "?"} · liq $${(m.liquidityUsd ?? 0).toLocaleString("en-US")} · mcap $${(m.marketCap ?? m.fdv ?? 0).toLocaleString("en-US")} · age ${m.pairAgeHours != null ? (m.pairAgeHours < 48 ? m.pairAgeHours + "h" : Math.round(m.pairAgeHours / 24) + "d") : "?"}`));
+      const icon = { pass: "✓", warn: "!", fail: "✗", info: "·", unknown: "?" };
+      for (const c of r.checks) out.push(L(c.status === "fail" ? "err" : c.status === "pass" ? "" : "sys", `  ${icon[c.status] || "·"} ${c.label.padEnd(20)} ${c.detail}`));
+      if (r.bundle) out.push(L(r.bundle.status === "detected" ? "err" : "sys", `  ◆ bundle: ${r.bundle.status} — ${r.bundle.detail}`));
+      for (const w of r.warnings.filter((w) => w.level !== "info").slice(0, 8)) out.push(L(w.level === "danger" ? "err" : "sys", `  ${w.level === "danger" ? "⚠" : "•"} ${w.text}`));
+      if (m?.url) out.push(L("sys", `  ${m.url}`));
+      out.push(L("sys", "  " + r.disclaimer));
+      muse = r.verdict === "SAFE" ? "The signs are calm. Still, the chronicle never promises tomorrow."
+        : r.verdict === "CAUTION" ? "Tread carefully — the omens are mixed."
+        : r.verdict === "RISKY" ? "Many warnings gather around this token. I would not trust it lightly."
+        : "Danger. The chronicle has seen this pattern end badly.";
+      break;
+    }
     case "status": {
       out.push(L("tool", "→ tools/call elysium_network_status"));
       const s = await call("elysium_network_status", {}, ctx);

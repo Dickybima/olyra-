@@ -42,6 +42,7 @@
     <nav class="nav-links" id="nav-links" aria-label="Primary">
       <a href="#muse">About</a>
       <a href="#capabilities">Capabilities</a>
+      <a href="#oracle">Token Scan</a>
       <a href="#terminal">Terminal</a>
       <a href="#elysium">Elysium</a>
       <a href="#connect">Connect</a>
@@ -113,7 +114,7 @@
       <div class="wrap">
         <div class="center">
           <p class="kicker reveal">II · Capabilities</p>
-          <h2 class="display reveal">Six Gifts of the Muse</h2>
+          <h2 class="display reveal">Seven Gifts of the Muse</h2>
           <div class="rule reveal"></div>
           <p class="sub reveal">Every gift is exposed as an MCP tool — callable by any client that speaks the protocol.</p>
         </div>
@@ -154,7 +155,41 @@
             <p>Recomputes the whole hash chain on demand, so anyone can audit that the muse's memory is exactly as written.</p>
             <code>klieo_chronicle_verify</code>
           </article>
+          <article class="tablet reveal">
+            <span class="numeral">VII</span>
+            <h3>Token Oracle</h3>
+            <p>Send a contract address and the muse researches it: a 0–100 safety score, bundled-launch detection, holder concentration and every warning it finds.</p>
+            <code>klieo_token_scan</code>
+          </article>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ TOKEN ORACLE ============ -->
+    <section class="section parchment parchment--deep" id="oracle">
+      <div class="wrap">
+        <div class="center">
+          <p class="kicker reveal">✦ Token Oracle</p>
+          <h2 class="display reveal">Is This Token Safe?</h2>
+          <div class="rule reveal"></div>
+          <p class="sub reveal">Paste a contract address (Solana mint or EVM 0x…). Klieo reads DexScreener, RugCheck, GoPlus, Honeypot.is and the chain itself, then returns a score, bundle analysis and warnings.</p>
+        </div>
+        <form class="scan-form reveal" id="scan-form" autocomplete="off">
+          <input id="scan-ca" type="text" spellcheck="false" placeholder="Contract address / CA…" aria-label="Contract address" required minlength="32" maxlength="64" />
+          <select id="scan-chain" aria-label="Chain">
+            <option value="">Auto-detect</option>
+            <option value="solana">Solana</option>
+            <option value="ethereum">Ethereum</option>
+            <option value="base">Base</option>
+            <option value="bsc">BSC</option>
+            <option value="arbitrum">Arbitrum</option>
+            <option value="polygon">Polygon</option>
+            <option value="avalanche">Avalanche</option>
+            <option value="elysium">Elysium</option>
+          </select>
+          <button class="btn btn--gold" type="submit" id="scan-btn">Scan Token</button>
+        </form>
+        <div class="scan-out" id="scan-out" aria-live="polite"></div>
       </div>
     </section>
 
@@ -182,6 +217,7 @@
           </form>
           <div class="term-chips">
             <button type="button">help</button>
+            <button type="button" data-fill="scan ">scan &lt;CA&gt;</button>
             <button type="button">tools</button>
             <button type="button">status</button>
             <button type="button">block</button>
@@ -283,6 +319,7 @@
   </footer>
 
   <script src="js/site-config.js"></script>
+  <script src="js/scan.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>
