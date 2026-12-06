@@ -45,7 +45,19 @@ The website's **Codex** page (`/codex`) lists every tool live from the server.
 - `KLIEO_LLM_LIMIT`: per-IP budget for Claude calls (protects your bill).
 - `public/js/site-config.js`: your X/Twitter URL (the icon stays hidden while empty) and an optional separate API base.
 
-## Deploy
+## Deploy on Vercel
+
+The repo is ready for Vercel: `public/` is served as the static site and `api/index.js` runs the same Express app as a serverless function (`/api/*` and `/mcp` are rewritten to it by `vercel.json`).
+
+In the Vercel project, **Settings → Environment Variables**, add:
+
+- `ANTHROPIC_API_KEY`: turns on the oracle and the council.
+- `ELYSIUM_RPC_URL` (optional): another Elysium RPC.
+- **Redis for memory:** Vercel's file system is wiped between invocations, so connect an **Upstash Redis** store from the Vercel Marketplace (Storage tab). It sets `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `_TOKEN`), and the chronicle uses it automatically. Without it, memory still works but resets whenever the function sleeps.
+
+Redeploy after changing variables.
+
+## Deploy with Docker
 
 ```bash
 docker build -t klieo-quantum .
@@ -64,6 +76,7 @@ docker run -p 8787:8787 --env-file .env -v klieo-data:/data klieo-quantum
 ## Structure
 
 ```
-server/   index.js (express + /mcp + /api) · tools.js · terminal.js · oracle.js · chronicle.js · elysium.js · bind.js
+api/      index.js (Vercel entry)
+server/   app.js (express + /mcp + /api) · index.js (standalone server) · tools.js · terminal.js · oracle.js · chronicle.js · elysium.js · bind.js
 public/   index.html · codex.html · 404.html · css/ · js/ (main.js, temple.js three.js scene, site-config.js) · assets/ · vendor/three
 ```

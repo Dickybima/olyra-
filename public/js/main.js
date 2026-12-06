@@ -209,7 +209,7 @@
       })
       .catch(function () {
         if (pending.parentNode) body.removeChild(pending);
-        line("✗ The KLIEO server did not answer. Start it with `npm start` and reload.", "err");
+        line("✗ The KLIEO server did not answer (" + (API || location.origin) + "/api). Check the deployment and reload.", "err");
       })
       .then(function () { line(""); busy = false; input.disabled = false; input.focus({ preventScroll: true }); });
   }
@@ -228,10 +228,11 @@
   statsPromise.then(function (st) {
     if (st) {
       badge.textContent = "live"; badge.className = "term-badge live";
-      line("bound to " + st.network.name + (st.network.ok ? " · block " + st.network.block.toLocaleString("en-US") : " · RPC unreachable") + " · oracle " + (st.oracle ? "ready" : "not configured"), "sys");
+      line("bound to " + st.network.name + (st.network.ok ? " · block " + st.network.block.toLocaleString("en-US") : " · RPC unreachable") + " · oracle " + (st.oracle ? "ready" : "not configured") + " · memory " + (st.memory || "file"), "sys");
+      if (st.memory === "ephemeral") line("note: no Redis configured — chronicle memory resets when the server sleeps", "sys");
     } else {
       badge.textContent = "offline"; badge.className = "term-badge off";
-      line("server offline — run `npm start` to wake the muse", "err");
+      line("server unreachable — the /api backend is not running on this host", "err");
     }
     line("type `help` to begin.", "sys");
     line("");
