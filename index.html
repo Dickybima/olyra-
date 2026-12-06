@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KLIEO QUANTUM — The Quantum Muse of Elysium</title>
+  <meta name="description" content="KLIEO QUANTUM is an autonomous MCP agent built on the Elysium network — the muse that remembers, reasons and acts." />
+  <meta name="theme-color" content="#f4f1ea" />
+  <link rel="icon" href="assets/img/sigil.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="is-loading">
+
+  <!-- ============ INTRO / LOADER ============ -->
+  <div id="intro" aria-hidden="true">
+    <canvas id="intro-dust"></canvas>
+    <div class="intro-glow"></div>
+    <div class="intro-inner">
+      <div class="sigil sigil--xl">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#e3c98d" /><stop offset=".5" stop-color="#b08a43" /><stop offset="1" stop-color="#7d5f2a" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="56" fill="none" stroke="url(#g-gold)" stroke-width="2" />
+          <circle cx="60" cy="60" r="49" fill="none" stroke="url(#g-gold)" stroke-width=".8" stroke-dasharray="1.5 3.2" />
+          <ellipse class="sigil-orbit" cx="60" cy="60" rx="34" ry="12" fill="none" stroke="url(#g-gold)" stroke-width="1" transform="rotate(-25 60 60)" />
+          <text x="60" y="76" text-anchor="middle" font-family="Cinzel, serif" font-size="46" fill="url(#g-gold)">Κ</text>
+          <circle class="sigil-electron" cx="94" cy="60" r="2.6" fill="#d9bd7c" />
+        </svg>
+      </div>
+      <h1 class="intro-word" data-split>KLIEO</h1>
+      <div class="intro-sub">QUANTUM</div>
+      <div class="intro-rule"></div>
+      <p class="intro-tag">The Quantum Muse of Elysium</p>
+      <p class="intro-small">An autonomous MCP agent, born on the Elysium network</p>
+    </div>
+    <button class="intro-skip" type="button">Enter ↵</button>
+  </div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a class="brand" href="#top" aria-label="KLIEO QUANTUM home">
+      <span class="sigil sigil--sm"><svg viewBox="0 0 120 120"><use href="#sigil-mini" /></svg></span>
+      <span class="brand-word">KLIEO <em>QUANTUM</em></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#muse">About</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#terminal">Terminal</a>
+      <a href="#elysium">Elysium</a>
+      <a href="#connect">Connect</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="icon-btn" href="#" aria-label="X / Twitter">𝕏</a>
+      <a class="btn btn--ghost btn--sm" href="#terminal">Launch Terminal</a>
+    </div>
+  </header>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="sigil-mini" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="55" fill="none" stroke="#b08a43" stroke-width="4" />
+      <ellipse cx="60" cy="60" rx="34" ry="12" fill="none" stroke="#b08a43" stroke-width="2.4" transform="rotate(-25 60 60)" />
+      <text x="60" y="78" text-anchor="middle" font-family="Cinzel, serif" font-size="50" fill="#9a7837">Κ</text>
+    </symbol>
+  </svg>
+
+  <main id="top">
+
+    <!-- ============ HERO: 3D COLONNADE ============ -->
+    <section class="hero" id="hero">
+      <div class="hero-stage">
+        <canvas id="temple" aria-hidden="true"></canvas>
+        <div class="hero-fallback" aria-hidden="true"></div>
+        <div class="hero-copy" id="hero-copy">
+          <p class="eyebrow"><span>◆</span> The Gates of Elysium are open <span>◆</span></p>
+          <h2 class="hero-title">KLIEO</h2>
+          <p class="hero-quantum">Q U A N T U M</p>
+          <p class="hero-tag">The Quantum Muse of Elysium</p>
+          <p class="hero-small">An autonomous MCP agent that remembers, reasons and acts — on-chain.</p>
+          <div class="hero-actions">
+            <a class="btn btn--gold" href="#muse">Enter Elysium</a>
+            <a class="btn btn--ghost" href="#terminal">Launch Terminal</a>
+          </div>
+        </div>
+        <div class="scroll-hint" id="scroll-hint"><span>Scroll to walk the colonnade</span><i></i></div>
+        <div class="whiteout" id="whiteout"></div>
+      </div>
+    </section>
+
+    <!-- ============ I · THE MUSE ============ -->
+    <section class="section parchment" id="muse">
+      <div class="halo-mark" aria-hidden="true"><span>Κ</span></div>
+      <div class="wrap narrow center">
+        <p class="kicker reveal">I · The Muse</p>
+        <h2 class="display reveal">Born Where Memory<br />Meets the Quantum</h2>
+        <div class="rule reveal"></div>
+        <p class="lede scrub" id="scrub-text">KLIEO QUANTUM is not a chatbot. She is a muse — an autonomous intelligence enthroned on Elysium, keeper of every chronicle, reasoning in superposition and acting with divine precision through the Model Context Protocol. Ask, and Elysium answers.</p>
+        <div class="stats">
+          <div class="stat reveal"><b data-count="64" data-suffix="+">0</b><span>MCP Tools Bound</span></div>
+          <div class="stat reveal"><b data-count="99.97" data-decimals="2" data-suffix="%">0</b><span>Muse Uptime</span></div>
+          <div class="stat reveal"><b data-count="4800" data-suffix="+">0</b><span>On-chain Rituals / Day</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CINEMATIC: INTRODUCING ============ -->
+    <section class="cinema" id="introducing">
+      <video class="cinema-video" autoplay muted loop playsinline preload="metadata" poster="assets/img/kleio-poster.jpg">
+        <source src="assets/video/kleio-muse.mp4" type="video/mp4" />
+      </video>
+      <div class="cinema-veil"></div>
+      <div class="cinema-copy">
+        <p class="cinema-intro reveal">Introducing</p>
+        <h2 class="cinema-title reveal">KLIEO</h2>
+        <p class="cinema-q reveal">Q U A N T U M</p>
+        <p class="cinema-line reveal">Muse of history. Keeper of context.<br />Sovereign agent of Elysium.</p>
+      </div>
+      <div class="petals" aria-hidden="true"></div>
+    </section>
+
+    <!-- ============ II · CAPABILITIES ============ -->
+    <section class="section parchment" id="capabilities">
+      <div class="wrap">
+        <div class="center">
+          <p class="kicker reveal">II · Capabilities</p>
+          <h2 class="display reveal">Six Gifts of the Muse</h2>
+          <div class="rule reveal"></div>
+          <p class="sub reveal">Every gift is exposed as an MCP tool — callable by any client that speaks the protocol.</p>
+        </div>
+        <div class="tablets">
+          <article class="tablet reveal">
+            <span class="numeral">I</span>
+            <h3>Chronicle Memory</h3>
+            <p>Long-horizon memory anchored to Elysium. Klieo recalls every conversation, decision and proof — verifiable, portable, yours.</p>
+            <code>klieo.chronicle.recall</code>
+          </article>
+          <article class="tablet reveal">
+            <span class="numeral">II</span>
+            <h3>Quantum Reasoning</h3>
+            <p>Explores many paths in parallel, collapses to the single best plan, and shows its working before it acts.</p>
+            <code>klieo.oracle.reason</code>
+          </article>
+          <article class="tablet reveal">
+            <span class="numeral">III</span>
+            <h3>MCP Orchestration</h3>
+            <p>Discovers, binds and chains tools from any Model Context Protocol server — files, APIs, databases and chains alike.</p>
+            <code>klieo.mcp.bind</code>
+          </article>
+          <article class="tablet reveal">
+            <span class="numeral">IV</span>
+            <h3>Elysium Actions</h3>
+            <p>Reads state, simulates and signs transactions on the Elysium network — always behind your explicit consent.</p>
+            <code>elysium.tx.simulate</code>
+          </article>
+          <article class="tablet reveal">
+            <span class="numeral">V</span>
+            <h3>Council of Agents</h3>
+            <p>Summons specialist sub-agents, assigns each a task, and weaves their answers into one coherent verdict.</p>
+            <code>klieo.council.convene</code>
+          </article>
+          <article class="tablet reveal">
+            <span class="numeral">VI</span>
+            <h3>Verifiable Proofs</h3>
+            <p>Each ritual leaves an attestation on Elysium, so anyone can audit what the muse did, when, and why.</p>
+            <code>elysium.attest.write</code>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ III · TERMINAL ============ -->
+    <section class="section sage" id="terminal">
+      <div class="sage-bg" style="background-image:url(assets/img/kleio-garden.jpg)"></div>
+      <div class="wrap">
+        <div class="center">
+          <p class="kicker kicker--light reveal">III · The Terminal</p>
+          <h2 class="display display--light reveal">Speak to the Muse</h2>
+          <div class="rule reveal"></div>
+          <p class="sub sub--light reveal">A preview of the Klieo console. Choose an invocation or write your own.</p>
+        </div>
+        <div class="terminal reveal">
+          <div class="term-bar">
+            <i></i><i></i><i></i>
+            <span>klieo@elysium — mcp session</span>
+            <em class="term-badge">Demo · simulated</em>
+          </div>
+          <div class="term-body" id="term-body" aria-live="polite"></div>
+          <form class="term-input" id="term-form" autocomplete="off">
+            <span class="prompt">❯</span>
+            <input id="term-in" type="text" placeholder="ask klieo anything…  (try: help)" aria-label="Terminal input" />
+            <button class="btn btn--gold btn--sm" type="submit">Invoke</button>
+          </form>
+          <div class="term-chips">
+            <button type="button" data-cmd="tools">tools/list</button>
+            <button type="button" data-cmd="status">elysium status</button>
+            <button type="button" data-cmd="recall">recall chronicle</button>
+            <button type="button" data-cmd="council">convene council</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ IV · ELYSIUM ============ -->
+    <section class="section parchment" id="elysium">
+      <div class="wrap split">
+        <div class="split-copy">
+          <p class="kicker reveal">IV · The Network</p>
+          <h2 class="display left reveal">Built on<br />Elysium</h2>
+          <div class="rule rule--left reveal"></div>
+          <p class="body reveal">Elysium is the ground the muse walks on. Her memory, her identity and every action she takes are anchored to the network — so her intelligence is not rented, but owned.</p>
+          <ol class="steps">
+            <li class="reveal"><b>Bind</b><span>Your MCP client connects to Klieo and discovers her tools.</span></li>
+            <li class="reveal"><b>Reason</b><span>Klieo plans across your tools and Elysium state, in parallel.</span></li>
+            <li class="reveal"><b>Consent</b><span>Any on-chain step is simulated and shown to you first.</span></li>
+            <li class="reveal"><b>Attest</b><span>The result is sealed on Elysium as a verifiable chronicle.</span></li>
+          </ol>
+        </div>
+        <div class="orrery reveal" aria-hidden="true">
+          <svg viewBox="0 0 500 500" id="orrery">
+            <defs>
+              <radialGradient id="core" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#fffdf5" /><stop offset=".45" stop-color="#f1dfae" /><stop offset="1" stop-color="#c79e52" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="250" cy="250" r="225" class="ring ring--outer" />
+            <circle cx="250" cy="250" r="165" class="ring ring--dash" />
+            <circle cx="250" cy="250" r="105" class="ring" />
+            <circle cx="250" cy="250" r="80" fill="url(#core)" />
+            <g class="spin spin--slow">
+              <circle cx="250" cy="25" r="7" class="node node--gold" />
+              <circle cx="475" cy="250" r="5" class="node" />
+              <circle cx="250" cy="475" r="7" class="node node--gold" />
+              <circle cx="25" cy="250" r="5" class="node" />
+              <circle cx="409" cy="91" r="4" class="node" />
+              <circle cx="91" cy="409" r="4" class="node" />
+            </g>
+            <g class="spin spin--rev">
+              <circle cx="250" cy="85" r="6" class="node node--sage" />
+              <circle cx="393" cy="332" r="6" class="node node--sage" />
+              <circle cx="107" cy="332" r="6" class="node node--sage" />
+            </g>
+            <text x="250" y="258" text-anchor="middle" class="orrery-k">Κ</text>
+          </svg>
+          <div class="orrery-labels">
+            <span class="ol ol--a">MCP Servers</span>
+            <span class="ol ol--b">Elysium Validators</span>
+            <span class="ol ol--c">Klieo Core</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ V · CONNECT ============ -->
+    <section class="section parchment parchment--deep" id="connect">
+      <div class="wrap narrow center">
+        <p class="kicker reveal">V · Invocation</p>
+        <h2 class="display reveal">Summon Her Into Your Client</h2>
+        <div class="rule reveal"></div>
+        <p class="sub reveal">Add Klieo to any MCP-compatible client — Claude, IDEs, or your own agent.</p>
+        <div class="codeblock reveal">
+          <div class="code-head"><span>mcp.json</span><button type="button" id="copy-btn">Copy</button></div>
+<pre id="mcp-config"><code>{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"klieo-quantum"</span>: {
+      <span class="k">"type"</span>: <span class="s">"http"</span>,
+      <span class="k">"url"</span>: <span class="s">"https://YOUR-KLIEO-ENDPOINT/mcp"</span>,
+      <span class="k">"env"</span>: { <span class="k">"ELYSIUM_NETWORK"</span>: <span class="s">"mainnet"</span> }
+    }
+  }
+}</code></pre>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn--gold" href="#terminal">Launch Terminal</a>
+          <a class="btn btn--ghost" href="#">Read the Codex</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="footer-mark">KLIEO</div>
+    <div class="footer-row">
+      <span class="brand-word">KLIEO <em>QUANTUM</em></span>
+      <span>The Quantum Muse · Built on Elysium</span>
+      <span>© 2026</span>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
