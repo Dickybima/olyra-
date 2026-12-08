@@ -1,4 +1,4 @@
-// KLEIO — the API + MCP app (Streamable HTTP at /mcp). Used by server/index.js and by Vercel (api/index.js).
+// KLIEO — the API + MCP app (Streamable HTTP at /mcp). Used by server/index.js and by Vercel (api/index.js).
 import express from "express";
 import rateLimit from "express-rate-limit";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -38,8 +38,8 @@ app.use(["/api", "/mcp"], (req, res, next) => {
 /* ---------------- MCP (stateless Streamable HTTP) ---------------- */
 function buildServer(ctx) {
   const server = new McpServer(
-    { name: "kleio", title: "KLEIO", version: "1.0.0" },
-    { instructions: `Kleio is an MCP agent on the ${config.elysiumName} network: token safety scans (score, bundles, warnings), a hash-chained chronicle memory, MCP binding, and read/simulate access to Elysium.` }
+    { name: "klieo", title: "KLIEO", version: "1.0.0" },
+    { instructions: `Klieo is an MCP agent on the ${config.elysiumName} network: token safety scans (score, bundles, warnings), a hash-chained chronicle memory, MCP binding, and read/simulate access to Elysium.` }
   );
   registerTools(server, ctx);
   return server;
@@ -82,7 +82,7 @@ app.get("/api/scan", async (req, res) => {
   if (typeof address !== "string" || !address.trim()) return res.status(400).json({ error: "address is required" });
   try {
     const { toolByName } = await import("./tools.js");
-    res.json(await toolByName.kleio_token_scan.run({ address: address.trim(), chain: typeof chain === "string" && chain ? chain : undefined }, { ip: req.ip }));
+    res.json(await toolByName.klieo_token_scan.run({ address: address.trim(), chain: typeof chain === "string" && chain ? chain : undefined }, { ip: req.ip }));
   } catch (err) {
     res.status(422).json({ error: err.message || String(err) });
   }

@@ -1,4 +1,4 @@
-/* KLEIO — page interactions (classic script; the 3D temple loads as a module) */
+/* KLIEO — page interactions (classic script; the 3D temple loads as a module) */
 (function () {
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -36,7 +36,7 @@
     intro.classList.add("done");
     document.body.classList.remove("is-loading");
     setTimeout(function () { intro.classList.add("gone"); intro.remove(); }, 1500);
-    window.dispatchEvent(new Event("kleio:enter"));
+    window.dispatchEvent(new Event("klieo:enter"));
   }
   $(".intro-skip").addEventListener("click", closeIntro);
   addEventListener("keydown", function (e) { if (!introClosed && (e.key === "Enter" || e.key === "Escape")) closeIntro(); });
@@ -58,7 +58,7 @@
     nav.classList.toggle("scrolled", y > innerHeight * 2.2);
     var span = hero.offsetHeight - innerHeight;
     var p = Math.max(0, Math.min(1, y / span));
-    window.__kleioProgress = p;
+    window.__klieoProgress = p;
     heroCopy.style.opacity = String(Math.max(0, 1 - p * 3.2));
     heroCopy.style.transform = "translateY(" + (-p * 120) + "px) scale(" + (1 + p * .25) + ")";
     hint.style.opacity = String(Math.max(0, 1 - p * 8));
@@ -91,7 +91,7 @@
 
   /* ---------------- SCROLL-LIT TEXT ---------------- */
   var scrubEl = $("#scrub-text");
-  var golden = ["KLEIO", "agent", "Elysium,", "Elysium", "Model", "Context", "Protocol."];
+  var golden = ["KLIEO", "agent", "Elysium,", "Elysium", "Model", "Context", "Protocol."];
   scrubEl.innerHTML = scrubEl.textContent.trim().split(/\s+/).map(function (w) {
     return '<span class="w' + (golden.indexOf(w) > -1 ? " gold" : "") + '">' + w + "</span>";
   }).join(" ");
@@ -163,7 +163,7 @@
     }).catch(function () {
       ["tools", "chronicles", "block"].forEach(function (k) { setStat(k, "—"); });
       netLive.className = "net-live down";
-      netLive.lastElementChild.textContent = "KLEIO server offline";
+      netLive.lastElementChild.textContent = "KLIEO server offline";
       return null;
     });
   }
@@ -171,7 +171,7 @@
   setInterval(loadStats, 15000);
 
   /* ---------------- TERMINAL (live) ---------------- */
-  KleioConsole.mount({
+  KlieoConsole.mount({
     body: $("#term-body"), form: $("#term-form"), input: $("#term-in"), badge: $("#term-badge"),
     chips: $$(".term-chips button"),
     onResult: function (q) { if (/^remember\b/i.test(q)) loadStats(); },

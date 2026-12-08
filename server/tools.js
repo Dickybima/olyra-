@@ -1,4 +1,4 @@
-// Kleio's gifts — one definition, exposed both as MCP tools and to the website terminal.
+// Klieo's gifts — one definition, exposed both as MCP tools and to the website terminal.
 import * as z from "zod/v4";
 import * as chronicle from "./chronicle.js";
 import * as elysium from "./elysium.js";
@@ -21,7 +21,7 @@ const chargeScan = bucket(Number(process.env.KLIEO_SCAN_LIMIT || 30), "Scan limi
 
 export const TOOLS = [
   {
-    name: "kleio_token_scan",
+    name: "klieo_token_scan",
     title: "Token Oracle · Scan",
     description: "Research a token by contract address (Solana mint or EVM 0x…): market data, contract safety (mint/freeze authority, honeypot, taxes, owner privileges), liquidity lock, holder concentration, insider wallets and bundle detection at launch. Returns a 0–100 safety score, a verdict (SAFE / CAUTION / RISKY / DANGER) and warnings. Not financial advice.",
     inputSchema: {
@@ -32,9 +32,9 @@ export const TOOLS = [
     run: async ({ address, chain }, ctx) => { chargeScan(ctx.ip); return scanToken(address, chain); },
   },
   {
-    name: "kleio_chronicle_remember",
+    name: "klieo_chronicle_remember",
     title: "Chronicle · Remember",
-    description: "Write an entry into Kleio's hash-chained chronicle memory. Each entry commits to the previous one, so tampering is detectable.",
+    description: "Write an entry into Klieo's hash-chained chronicle memory. Each entry commits to the previous one, so tampering is detectable.",
     inputSchema: {
       text: z.string().min(1).max(2000).describe("What to remember"),
       tags: z.array(z.string().max(32)).max(8).optional().describe("Optional tags"),
@@ -43,9 +43,9 @@ export const TOOLS = [
     run: async ({ text, tags }) => chronicle.remember(text, tags || []),
   },
   {
-    name: "kleio_chronicle_recall",
+    name: "klieo_chronicle_recall",
     title: "Chronicle · Recall",
-    description: "Search Kleio's chronicle memory by keywords. Empty query returns the most recent entries.",
+    description: "Search Klieo's chronicle memory by keywords. Empty query returns the most recent entries.",
     inputSchema: {
       query: z.string().max(500).optional().describe("Keywords to search for"),
       limit: z.number().int().min(1).max(20).optional().describe("Max entries (default 5)"),
@@ -54,7 +54,7 @@ export const TOOLS = [
     run: async ({ query, limit }) => ({ entries: await chronicle.recall(query || "", limit || 5) }),
   },
   {
-    name: "kleio_chronicle_verify",
+    name: "klieo_chronicle_verify",
     title: "Chronicle · Verify",
     description: "Recompute the chronicle's hash chain and report whether every entry is intact.",
     inputSchema: {},
@@ -62,7 +62,7 @@ export const TOOLS = [
     run: async () => chronicle.verify(),
   },
   {
-    name: "kleio_mcp_bind",
+    name: "klieo_mcp_bind",
     title: "MCP · Bind",
     description: "Connect to another public MCP server (Streamable HTTP, https only) and list the tools it offers.",
     inputSchema: { url: z.string().url().describe("https URL of the MCP endpoint, e.g. https://example.com/mcp") },

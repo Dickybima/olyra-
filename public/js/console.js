@@ -1,5 +1,5 @@
-/* KLEIO console — shared by the home page terminal and the full terminal page.
-   KleioConsole.mount({ body, form, input, badge, chips, persist, onStats, onResult }) */
+/* KLIEO console — shared by the home page terminal and the full terminal page.
+   KlieoConsole.mount({ body, form, input, badge, chips, persist, onStats, onResult }) */
 (function () {
   "use strict";
   var SITE = window.KLIEO_SITE || {};
@@ -25,7 +25,7 @@
   function mount(o) {
     var body = o.body, form = o.form, input = o.input, badge = o.badge;
     var busy = false;
-    var past = (o.persist && store("localStorage", "kleio:past")) || [];
+    var past = (o.persist && store("localStorage", "klieo:past")) || [];
     var pastIdx = past.length;
 
     function line(text, cls) {
@@ -53,7 +53,7 @@
       q = (q || "").trim();
       if (busy || !q) return Promise.resolve();
       past.push(q); past = past.slice(-100); pastIdx = past.length;
-      if (o.persist) store("localStorage", "kleio:past", past);
+      if (o.persist) store("localStorage", "klieo:past", past);
       var low = q.toLowerCase();
       if (low === "clear" || low === "cls") { clear(); return Promise.resolve(); }
       busy = true; input.disabled = true;
@@ -73,7 +73,7 @@
         .catch(function (err) {
           if (pending.parentNode) body.removeChild(pending);
           line(/fetch|network/i.test(err.message)
-            ? "✗ The KLEIO server did not answer (" + (API || location.origin) + "/api). Check the deployment and reload."
+            ? "✗ The KLIEO server did not answer (" + (API || location.origin) + "/api). Check the deployment and reload."
             : "✗ " + err.message, "err");
         })
         .then(function () { line(""); busy = false; input.disabled = false; input.focus({ preventScroll: true }); });
@@ -92,7 +92,7 @@
       });
     });
 
-    line("KLEIO · MCP console", "sys");
+    line("KLIEO · MCP console", "sys");
     var ready = api("/api/stats").then(function (st) {
       if (badge) { badge.textContent = "live"; badge.className = "term-badge live"; }
       line("bound to " + st.network.name + (st.network.ok ? " · block " + st.network.block.toLocaleString("en-US") : " · RPC unreachable") + " · memory " + (st.memory || "file"), "sys");
@@ -112,5 +112,5 @@
     return { run: run, clear: clear, line: line, ready: ready, transcript: function () { return Array.prototype.map.call(body.children, function (n) { return n.textContent; }).join("\n"); } };
   }
 
-  window.KleioConsole = { mount: mount, api: api, API: API };
+  window.KlieoConsole = { mount: mount, api: api, API: API };
 })();

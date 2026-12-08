@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>The Codex — KLEIO</title>
-  <meta name="description" content="Every MCP tool KLEIO exposes, with its inputs, and how to connect." />
+  <title>The Codex — KLIEO</title>
+  <meta name="description" content="Every MCP tool KLIEO exposes, with its inputs, and how to connect." />
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -35,16 +35,16 @@
   <main class="section parchment codex">
     <div class="wrap narrow">
       <div class="center">
-        <img class="logo-lg" src="assets/img/logo-kleio.svg" alt="KLEIO" />
+        <img class="logo-lg" src="assets/img/logo-klieo.svg" alt="KLIEO" />
         <p class="kicker">The Codex</p>
         <h1 class="display">Tools of the Agent</h1>
         <div class="rule"></div>
-        <p class="sub">Every tool below is served live by this KLEIO server over the Model Context Protocol at <code class="inline" id="ep">/mcp</code>.</p>
+        <p class="sub">Every tool below is served live by this KLIEO server over the Model Context Protocol at <code class="inline" id="ep">/mcp</code>.</p>
       </div>
       <nav class="toc" id="toc"></nav>
       <div id="tools"><p class="center none">Reading the codex…</p></div>
 
-      <h2 class="sec">Summoning Kleio</h2>
+      <h2 class="sec">Summoning Klieo</h2>
       <p class="center sub">Add this to your MCP client configuration (Claude Desktop, Claude Code, IDEs or your own agent):</p>
       <div class="codeblock"><div class="code-head"><span>mcp.json</span></div><pre><code id="cfg"></code></pre></div>
       <p class="center sub">Claude Code users can also run:</p>
@@ -59,8 +59,8 @@
       var origin = API || (location.protocol.indexOf("http") === 0 ? location.origin : "http://localhost:8787");
       var ep = origin + "/mcp";
       document.getElementById("ep").textContent = ep;
-      document.getElementById("cfg").textContent = JSON.stringify({ mcpServers: { "kleio": { type: "http", url: ep } } }, null, 2);
-      document.getElementById("cli").textContent = "claude mcp add --transport http kleio " + ep;
+      document.getElementById("cfg").textContent = JSON.stringify({ mcpServers: { "klieo": { type: "http", url: ep } } }, null, 2);
+      document.getElementById("cli").textContent = "claude mcp add --transport http klieo " + ep;
       function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
       fetch(API + "/api/tools").then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (data) {
         var box = document.getElementById("tools"), toc = document.getElementById("toc");
@@ -85,7 +85,7 @@
           sec.appendChild(left); sec.appendChild(right); box.appendChild(sec);
         });
       }).catch(function () {
-        document.getElementById("tools").innerHTML = '<p class="center none">The KLEIO server is offline — start it with <code class="inline">npm start</code> to read the live codex.</p>';
+        document.getElementById("tools").innerHTML = '<p class="center none">The KLIEO server is offline — start it with <code class="inline">npm start</code> to read the live codex.</p>';
       });
     })();
   </script>

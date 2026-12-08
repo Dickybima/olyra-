@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Terminal — KLEIO</title>
-  <meta name="description" content="The live KLEIO console: scan tokens, read Elysium and write to the chronicle — every command calls the same MCP tools." />
+  <title>Terminal — KLIEO</title>
+  <meta name="description" content="The live KLIEO console: scan tokens, read Elysium and write to the chronicle — every command calls the same MCP tools." />
   <meta name="theme-color" content="#16271e" />
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,9 +17,9 @@
   <div class="tp-bg" aria-hidden="true"></div>
 
   <header class="tp-top">
-    <a class="tp-brand" href="./" aria-label="KLEIO home">
-      <img src="assets/img/logo-kleio.svg" alt="" width="34" height="34" />
-      <span>KLEIO</span>
+    <a class="tp-brand" href="./" aria-label="KLIEO home">
+      <img src="assets/img/logo-klieo.svg" alt="" width="34" height="34" />
+      <span>KLIEO</span>
     </a>
     <span class="tp-title">The Terminal</span>
     <nav class="tp-links" aria-label="Pages">
@@ -80,10 +80,10 @@
       </section>
     </aside>
 
-    <section class="terminal tp-term" aria-label="KLEIO terminal">
+    <section class="terminal tp-term" aria-label="KLIEO terminal">
       <div class="term-bar">
         <i></i><i></i><i></i>
-        <span>kleio@elysium — mcp session</span>
+        <span>klieo@elysium — mcp session</span>
         <button class="tp-tool" type="button" id="btn-copy" title="Copy transcript">copy</button>
         <button class="tp-tool" type="button" id="btn-clear" title="Clear (ctrl+L)">clear</button>
         <em class="term-badge" id="term-badge">connecting…</em>
@@ -102,7 +102,7 @@
   <script>
     (function () {
       var $ = function (s) { return document.querySelector(s); };
-      var K = KleioConsole;
+      var K = KlieoConsole;
       var term = K.mount({
         body: $("#term-body"), form: $("#term-form"), input: $("#term-in"), badge: $("#term-badge"),
         chips: Array.prototype.slice.call(document.querySelectorAll(".tp-group button")),

@@ -7,7 +7,7 @@ import { erc20Info } from "./elysium.js";
 
 const SOLANA_RPC = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
 const SOLANA_MAX_PAGES = Number(process.env.KLIEO_BUNDLE_MAX_PAGES || 5); // 1000 signatures per page
-const UA = { "user-agent": "kleio/1.0", accept: "application/json" };
+const UA = { "user-agent": "klieo/1.0", accept: "application/json" };
 
 // DexScreener chain id → GoPlus chain id
 const GOPLUS_CHAIN = {

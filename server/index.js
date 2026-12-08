@@ -1,4 +1,4 @@
-// KLEIO — standalone server: website + /api + /mcp on one port.
+// KLIEO — standalone server: website + /api + /mcp on one port.
 import express from "express";
 import { app } from "./app.js";
 import { config } from "./config.js";
@@ -8,6 +8,6 @@ app.use(express.static(config.publicDir, { extensions: ["html"], maxAge: "1h" })
 app.use((req, res) => res.status(404).sendFile("404.html", { root: config.publicDir }));
 
 app.listen(config.port, config.host, () => {
-  console.log(`KLEIO listening on http://${config.host === "0.0.0.0" ? "localhost" : config.host}:${config.port}`);
+  console.log(`KLIEO listening on http://${config.host === "0.0.0.0" ? "localhost" : config.host}:${config.port}`);
   console.log(`  MCP endpoint: /mcp  ·  Elysium RPC: ${config.elysiumRpcUrl}  ·  memory: ${storageKind()}`);
 });

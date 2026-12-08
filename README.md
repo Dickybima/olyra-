@@ -1,4 +1,4 @@
-# KLEIO
+# KLIEO
 
 An autonomous **MCP agent** built on the **Elysium** network, with its own landing site.
 One Node server serves the website, the website's live terminal, and a real MCP endpoint at `/mcp`.
@@ -23,21 +23,21 @@ Open http://localhost:8787. Everything works without any API key — no AI model
 
 | Tool | What it does |
 |---|---|
-| `kleio_token_scan` | Token research by contract address: 0–100 safety score, verdict, bundle detection, holders and warnings |
-| `kleio_chronicle_remember` / `recall` / `verify` | Hash-chained memory stored in `data/chronicles.json` |
-| `kleio_mcp_bind` | Lists the tools of another public MCP server (https only, private IPs refused) |
+| `klieo_token_scan` | Token research by contract address: 0–100 safety score, verdict, bundle detection, holders and warnings |
+| `klieo_chronicle_remember` / `recall` / `verify` | Hash-chained memory stored in `data/chronicles.json` |
+| `klieo_mcp_bind` | Lists the tools of another public MCP server (https only, private IPs refused) |
 | `elysium_network_status` / `get_block` / `get_balance` | Live reads over Elysium JSON-RPC |
 | `elysium_tx_simulate` | `eth_call` and gas estimate. Nothing is signed or broadcast |
 
 Connect a client:
 
 ```bash
-claude mcp add --transport http kleio http://localhost:8787/mcp
+claude mcp add --transport http klieo http://localhost:8787/mcp
 ```
 
 The website's **Codex** page (`/codex`) lists every tool live from the server.
 
-## Token Oracle (`kleio_token_scan`)
+## Token Oracle (`klieo_token_scan`)
 
 Send a contract address (Solana mint or EVM `0x…`) from the website's **Token Scan** section, the terminal (`scan <CA> [chain]`), `GET /api/scan?address=<CA>&chain=<optional>`, or any MCP client.
 
@@ -69,16 +69,16 @@ Redeploy after changing variables.
 ## Deploy with Docker
 
 ```bash
-docker build -t kleio .
+docker build -t klieo .
 ```
 
 ```bash
-docker run -p 8787:8787 --env-file .env -v kleio-data:/data kleio
+docker run -p 8787:8787 --env-file .env -v klieo-data:/data klieo
 ```
 
 ## Brand
 
-- Logo: `public/assets/img/logo-kleio.svg`, a gold **K** sigil with an orbit ring and a circling dot. X profile assets are in `brand/x/`.
+- Logo: `public/assets/img/logo-klieo.svg`, a gold **K** sigil with an orbit ring and a circling dot. X profile assets are in `brand/x/`.
 - Favicon: `favicon.svg` (the K alone, legible at 16px).
 - Secondary emblem: the Kleio portrait medallion (`kleio-face.jpg`), used at large sizes only.
 
