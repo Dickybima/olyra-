@@ -5,9 +5,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { config } from "./config.js";
 import { registerTools, toolCatalog, TOOLS } from "./tools.js";
-import { runCommand, networkInfo } from "./terminal.js";
+import { runCommand } from "./terminal.js";
 import * as chronicle from "./chronicle.js";
-import * as elysium from "./elysium.js";
+import { statusAll, CHAIN_IDS } from "./chains.js";
 import { storageKind } from "./chronicle.js";
 
 const startedAt = Date.now();
@@ -39,7 +39,7 @@ app.use(["/api", "/mcp"], (req, res, next) => {
 function buildServer(ctx) {
   const server = new McpServer(
     { name: "klieo", title: "KLIEO", version: "1.0.0" },
-    { instructions: `Klieo is an MCP agent on the ${config.elysiumName} network: token safety scans (score, bundles, warnings), a hash-chained chronicle memory, MCP binding, and read/simulate access to Elysium.` }
+    { instructions: `Klieo is a multichain MCP agent covering ${CHAIN_IDS.join(", ")}: token safety scans (score, bundles, warnings), live chain reads and EVM dry-runs, a hash-chained chronicle memory and MCP binding.` }
   );
   registerTools(server, ctx);
   return server;
@@ -67,12 +67,13 @@ app.get("/api/health", (req, res) => res.json({ ok: true, uptimeSec: Math.round(
 app.get("/api/tools", (req, res) => res.json({ tools: toolCatalog() }));
 
 app.get("/api/stats", async (req, res) => {
-  const net = await elysium.status().then((s) => ({ ok: true, ...s })).catch((e) => ({ ok: false, error: e.message }));
+  const chains = await statusAll();
   res.json({
     tools: TOOLS.length,
     chronicles: await chronicle.count(),
     memory: storageKind(),
-    network: { ...networkInfo(), ...net },
+    chains,
+    chainsLive: chains.filter((c) => c.ok).length,
     uptimeSec: Math.round((Date.now() - startedAt) / 1000),
   });
 });

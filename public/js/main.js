@@ -91,7 +91,7 @@
 
   /* ---------------- SCROLL-LIT TEXT ---------------- */
   var scrubEl = $("#scrub-text");
-  var golden = ["KLIEO", "agent", "Elysium,", "Elysium", "Model", "Context", "Protocol."];
+  var golden = ["KLIEO", "agent", "nine", "chains,", "Model", "Context", "Protocol."];
   scrubEl.innerHTML = scrubEl.textContent.trim().split(/\s+/).map(function (w) {
     return '<span class="w' + (golden.indexOf(w) > -1 ? " gold" : "") + '">' + w + "</span>";
   }).join(" ");
@@ -136,6 +136,15 @@
   }
 
   /* ---------------- LIVE STATS ---------------- */
+  function renderChains(list) {
+    list.forEach(function (c) {
+      var el = document.querySelector('.chain[data-chain="' + c.chain + '"]');
+      if (!el) return;
+      el.className = "chain " + (c.ok ? "ok" : "down");
+      el.lastElementChild.textContent = c.ok ? (c.chain === "solana" ? "slot " : "block ") + c.block.toLocaleString("en-US") : "unreachable";
+      el.title = c.ok ? c.name + " · " + c.latencyMs + " ms" : c.error;
+    });
+  }
   var statEls = {};
   $$("[data-stat]").forEach(function (el) { statEls[el.dataset.stat] = el; });
   var netLive = $("#net-live");
@@ -150,18 +159,13 @@
       var first = !statsShown; statsShown = true;
       setStat("tools", st.tools, first);
       setStat("chronicles", st.chronicles, first);
-      if (st.network.ok) {
-        setStat("block", st.network.block, first);
-        netLive.className = "net-live ok";
-        netLive.lastElementChild.textContent = st.network.name + " · chain " + st.network.chainId + " · block " + st.network.block.toLocaleString("en-US");
-      } else {
-        setStat("block", "offline");
-        netLive.className = "net-live down";
-        netLive.lastElementChild.textContent = st.network.name + " RPC unreachable";
-      }
+      setStat("chains", st.chainsLive + "/" + st.chains.length);
+      renderChains(st.chains);
+      netLive.className = "net-live " + (st.chainsLive === st.chains.length ? "ok" : st.chainsLive ? "ok" : "down");
+      netLive.lastElementChild.textContent = st.chainsLive + " of " + st.chains.length + " chains live · updated " + new Date().toLocaleTimeString();
       return st;
     }).catch(function () {
-      ["tools", "chronicles", "block"].forEach(function (k) { setStat(k, "—"); });
+      ["tools", "chronicles", "chains"].forEach(function (k) { setStat(k, "—"); });
       netLive.className = "net-live down";
       netLive.lastElementChild.textContent = "KLIEO server offline";
       return null;

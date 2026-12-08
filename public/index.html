@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>KLIEO — The Agent of Elysium</title>
-  <meta name="description" content="KLIEO is an autonomous MCP agent built on the Elysium network — it scans tokens, remembers and reads the chain." />
+  <title>KLIEO — The Multichain Token Agent</title>
+  <meta name="description" content="KLIEO is a multichain MCP agent — it scans tokens on nine chains, reads them live and remembers." />
   <meta name="theme-color" content="#f4f1ea" />
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
-  <meta property="og:title" content="KLIEO — The Agent of Elysium" />
-  <meta property="og:description" content="An autonomous MCP agent built on the Elysium network." />
+  <meta property="og:title" content="KLIEO — The Multichain Token Agent" />
+  <meta property="og:description" content="Token safety scans, bundles and warnings across nine chains — over MCP." />
   <meta property="og:image" content="assets/img/kleio-poster.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,8 +25,8 @@
       <div class="sigil sigil--xl"><img src="assets/img/logo-klieo.svg" alt="" /></div>
       <h1 class="intro-word" data-split>KLIEO</h1>
       <div class="intro-rule"></div>
-      <p class="intro-tag">The Agent of Elysium</p>
-      <p class="intro-small">An autonomous MCP agent, born on the Elysium network</p>
+      <p class="intro-tag">The Multichain Token Agent</p>
+      <p class="intro-small">An MCP agent across nine live chains</p>
     </div>
     <button class="intro-skip" type="button">Enter ↵</button>
   </div>
@@ -43,7 +43,7 @@
       <a href="#capabilities">Capabilities</a>
       <a href="#oracle">Token Scan</a>
       <a href="#terminal">Terminal</a>
-      <a href="#elysium">Elysium</a>
+      <a href="#chains">Chains</a>
       <a href="#connect">Connect</a>
       <a href="codex.html">Codex</a>
     </nav>
@@ -61,12 +61,12 @@
         <canvas id="temple" aria-hidden="true"></canvas>
         <div class="hero-fallback" aria-hidden="true"></div>
         <div class="hero-copy" id="hero-copy">
-          <p class="eyebrow"><span>◆</span> The Gates of Elysium are open <span>◆</span></p>
+          <p class="eyebrow"><span>◆</span> Nine chains · one agent <span>◆</span></p>
           <h2 class="hero-title">KLIEO</h2>
-          <p class="hero-tag">The Agent of Elysium</p>
+          <p class="hero-tag">The Multichain Token Agent</p>
           <p class="hero-small">An MCP agent that scans tokens, remembers and reads the chain.</p>
           <div class="hero-actions">
-            <a class="btn btn--gold" href="#about">Enter Elysium</a>
+            <a class="btn btn--gold" href="#about">Enter</a>
             <a class="btn btn--ghost" href="terminal.html">Launch Terminal</a>
           </div>
         </div>
@@ -82,11 +82,11 @@
         <p class="kicker reveal">I · The Agent</p>
         <h2 class="display reveal">Born Where Memory<br />Meets the Chain</h2>
         <div class="rule reveal"></div>
-        <p class="lede scrub" id="scrub-text">KLIEO is not a chatbot. It is an agent — a set of precise tools enthroned on Elysium, keeper of every chronicle, reading the chain before it answers and acting with precision through the Model Context Protocol. Ask, and Elysium answers.</p>
+        <p class="lede scrub" id="scrub-text">KLIEO is not a chatbot. It is an agent — a set of precise tools watching nine chains, keeper of every chronicle, reading the chain before it answers and acting with precision through the Model Context Protocol. Paste a contract, and the chain answers.</p>
         <div class="stats" id="stats">
           <div class="stat reveal"><b data-stat="tools">—</b><span>MCP Tools Bound</span></div>
           <div class="stat reveal"><b data-stat="chronicles">—</b><span>Chronicles Sealed</span></div>
-          <div class="stat reveal"><b data-stat="block">—</b><span>Latest Elysium Block</span></div>
+          <div class="stat reveal"><b data-stat="chains">—</b><span>Chains Live</span></div>
         </div>
       </div>
     </section>
@@ -100,7 +100,7 @@
       <div class="cinema-copy">
         <p class="cinema-intro reveal">Introducing</p>
         <h2 class="cinema-title reveal">KLIEO</h2>
-        <p class="cinema-line reveal">Keeper of history. Reader of the chain.<br />Sovereign agent of Elysium.</p>
+        <p class="cinema-line reveal">Keeper of history. Reader of the chain.<br />Sovereign agent of nine chains.</p>
       </div>
       <div class="petals" aria-hidden="true"></div>
     </section>
@@ -135,15 +135,15 @@
           </article>
           <article class="tablet reveal">
             <span class="numeral">IV</span>
-            <h3>Elysium Sight</h3>
-            <p>Reads live network state, blocks and balances, and dry-runs transactions. Nothing is ever signed or broadcast by Klieo.</p>
-            <code>elysium_tx_simulate</code>
+            <h3>Chain Sight</h3>
+            <p>Reads blocks and balances on every supported chain and dry-runs EVM transactions. Nothing is ever signed or broadcast by Klieo.</p>
+            <code>chain_tx_simulate</code>
           </article>
           <article class="tablet reveal">
             <span class="numeral">V</span>
-            <h3>Network Pulse</h3>
-            <p>Live Elysium state on demand: chain id, latest block, gas price and block contents, read straight from the RPC.</p>
-            <code>elysium_network_status</code>
+            <h3>Nine-Chain Pulse</h3>
+            <p>Live status of Solana, Base, BNB Chain, Arbitrum, Optimism, Polygon, Robinhood Chain, Elysium and Starknet — block height, freshness, gas and RPC latency.</p>
+            <code>chain_status</code>
           </article>
           <article class="tablet reveal">
             <span class="numeral">VI</span>
@@ -162,20 +162,21 @@
           <p class="kicker reveal">✦ Token Oracle</p>
           <h2 class="display reveal">Is This Token Safe?</h2>
           <div class="rule reveal"></div>
-          <p class="sub reveal">Paste a contract address (Solana mint or EVM 0x…). Klieo reads DexScreener, RugCheck, GoPlus, Honeypot.is and the chain itself, then returns a score, bundle analysis and warnings.</p>
+          <p class="sub reveal">Paste a contract address on any of the nine chains (Solana mint, EVM 0x… or Starknet 0x…). Klieo reads DexScreener, RugCheck, GoPlus, Honeypot.is and the chain itself, then returns a score, bundle analysis and warnings.</p>
         </div>
         <form class="scan-form reveal" id="scan-form" autocomplete="off">
-          <input id="scan-ca" type="text" spellcheck="false" placeholder="Contract address / CA…" aria-label="Contract address" required minlength="32" maxlength="64" />
+          <input id="scan-ca" type="text" spellcheck="false" placeholder="Contract address / CA…" aria-label="Contract address" required minlength="32" maxlength="66" />
           <select id="scan-chain" aria-label="Chain">
             <option value="">Auto-detect</option>
             <option value="solana">Solana</option>
-            <option value="ethereum">Ethereum</option>
             <option value="base">Base</option>
-            <option value="bsc">BSC</option>
+            <option value="bsc">BNB Chain</option>
             <option value="arbitrum">Arbitrum</option>
+            <option value="optimism">Optimism</option>
             <option value="polygon">Polygon</option>
-            <option value="avalanche">Avalanche</option>
+            <option value="robinhood">Robinhood Chain</option>
             <option value="elysium">Elysium</option>
+            <option value="starknet">Starknet</option>
           </select>
           <button class="btn btn--gold" type="submit" id="scan-btn">Scan Token</button>
         </form>
@@ -196,7 +197,7 @@
         <div class="terminal reveal">
           <div class="term-bar">
             <i></i><i></i><i></i>
-            <span>klieo@elysium — mcp session</span>
+            <span>klieo@multichain — mcp session</span>
             <em class="term-badge" id="term-badge">connecting…</em>
           </div>
           <div class="term-body" id="term-body" aria-live="polite"></div>
@@ -222,55 +223,33 @@
       </div>
     </section>
 
-    <!-- ============ IV · ELYSIUM ============ -->
-    <section class="section parchment" id="elysium">
-      <div class="wrap split">
-        <div class="split-copy">
-          <p class="kicker reveal">IV · The Network</p>
-          <h2 class="display left reveal">Built on<br />Elysium</h2>
-          <div class="rule rule--left reveal"></div>
-          <p class="body reveal">Elysium is the ground Klieo stands on. It reads blocks, balances and contracts live, and every step it proposes is dry-run against the network before you decide.</p>
-          <ol class="steps">
-            <li class="reveal"><b>Bind</b><span>Your MCP client connects to Klieo and discovers its tools.</span></li>
-            <li class="reveal"><b>Scan</b><span>Klieo reads the token, the market and Elysium state — score, bundles, warnings.</span></li>
-            <li class="reveal"><b>Consent</b><span>Any on-chain step is only simulated — signing stays in your wallet.</span></li>
-            <li class="reveal"><b>Attest</b><span>The result is sealed into the hash-chained chronicle.</span></li>
-          </ol>
+    <!-- ============ IV · CHAINS ============ -->
+    <section class="section parchment" id="chains">
+      <div class="wrap">
+        <div class="center">
+          <p class="kicker reveal">IV · The Chains</p>
+          <h2 class="display reveal">Nine Chains, One Agent</h2>
+          <div class="rule reveal"></div>
+          <p class="sub reveal">Klieo reads every chain below live — blocks, balances and contracts — and scans any token on them for a score, bundles and warnings.</p>
         </div>
-        <div class="orrery reveal" aria-hidden="true">
-          <svg viewBox="0 0 500 500" id="orrery">
-            <defs>
-              <radialGradient id="core" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stop-color="#fffdf5" /><stop offset=".45" stop-color="#f1dfae" /><stop offset="1" stop-color="#c79e52" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <circle cx="250" cy="250" r="225" class="ring ring--outer" />
-            <circle cx="250" cy="250" r="165" class="ring ring--dash" />
-            <circle cx="250" cy="250" r="105" class="ring" />
-            <circle cx="250" cy="250" r="80" fill="url(#core)" />
-            <g class="spin spin--slow">
-              <circle cx="250" cy="25" r="7" class="node node--gold" />
-              <circle cx="475" cy="250" r="5" class="node" />
-              <circle cx="250" cy="475" r="7" class="node node--gold" />
-              <circle cx="25" cy="250" r="5" class="node" />
-              <circle cx="409" cy="91" r="4" class="node" />
-              <circle cx="91" cy="409" r="4" class="node" />
-            </g>
-            <g class="spin spin--rev">
-              <circle cx="250" cy="85" r="6" class="node node--sage" />
-              <circle cx="393" cy="332" r="6" class="node node--sage" />
-              <circle cx="107" cy="332" r="6" class="node node--sage" />
-            </g>
-            <text x="250" y="258" text-anchor="middle" class="orrery-k">Κ</text>
-          </svg>
-          <div class="orrery-labels">
-            <span class="ol ol--a">MCP Servers</span>
-            <span class="ol ol--b">Elysium Validators</span>
-            <span class="ol ol--c">Klieo Core</span>
-          </div>
-          <div class="net-live" id="net-live"><i></i><span>Reading Elysium…</span>
-          </div>
+        <div class="chain-grid reveal" id="chain-grid">
+          <div class="chain" data-chain="solana"><i></i><b>Solana</b><span>—</span></div>
+          <div class="chain" data-chain="base"><i></i><b>Base</b><span>—</span></div>
+          <div class="chain" data-chain="bsc"><i></i><b>BNB Chain</b><span>—</span></div>
+          <div class="chain" data-chain="arbitrum"><i></i><b>Arbitrum</b><span>—</span></div>
+          <div class="chain" data-chain="optimism"><i></i><b>Optimism</b><span>—</span></div>
+          <div class="chain" data-chain="polygon"><i></i><b>Polygon</b><span>—</span></div>
+          <div class="chain" data-chain="robinhood"><i></i><b>Robinhood Chain</b><span>—</span></div>
+          <div class="chain" data-chain="elysium"><i></i><b>Elysium</b><span>—</span></div>
+          <div class="chain" data-chain="starknet"><i></i><b>Starknet</b><span>—</span></div>
         </div>
+        <div class="net-live" id="net-live"><i></i><span>Reading the chains…</span></div>
+        <ol class="steps steps--row">
+          <li class="reveal"><b>Bind</b><span>Your MCP client connects to Klieo and discovers its tools.</span></li>
+          <li class="reveal"><b>Scan</b><span>Klieo reads the token, its market and its chain — score, bundles, warnings.</span></li>
+          <li class="reveal"><b>Consent</b><span>Any on-chain step is only simulated — signing stays in your wallet.</span></li>
+          <li class="reveal"><b>Attest</b><span>The result is sealed into the hash-chained chronicle.</span></li>
+        </ol>
       </div>
     </section>
 
@@ -305,7 +284,7 @@
     <div class="footer-mark">KLIEO</div>
     <div class="footer-row">
       <span class="brand-word">KLIEO</span>
-      <span>MCP Agent · Built on Elysium</span>
+      <span>MCP Agent · 9 Chains</span>
       <span>© 2026</span>
     </div>
   </footer>

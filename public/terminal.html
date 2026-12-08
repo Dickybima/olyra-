@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Terminal — KLIEO</title>
-  <meta name="description" content="The live KLIEO console: scan tokens, read Elysium and write to the chronicle — every command calls the same MCP tools." />
+  <meta name="description" content="The live KLIEO console: scan tokens on nine chains, read them live and write to the chronicle — every command calls the same MCP tools." />
   <meta name="theme-color" content="#16271e" />
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -36,12 +36,12 @@
         <h2>Status</h2>
         <dl class="tp-status">
           <div><dt>Server</dt><dd id="st-server"><i class="dot"></i>connecting…</dd></div>
-          <div><dt>Network</dt><dd id="st-net">—</dd></div>
-          <div><dt>Block</dt><dd id="st-block">—</dd></div>
+          <div><dt>Chains live</dt><dd id="st-chains">—</dd></div>
           <div><dt>Memory</dt><dd id="st-mem">—</dd></div>
           <div><dt>Chronicles</dt><dd id="st-chr">—</dd></div>
           <div><dt>MCP tools</dt><dd id="st-tools">—</dd></div>
         </dl>
+        <ul class="tp-chains" id="tp-chains"></ul>
       </section>
 
       <section class="tp-panel">
@@ -53,11 +53,11 @@
           <button type="button" data-cmd="scan DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">scan <span>BONK (example)</span></button>
         </div>
         <div class="tp-group">
-          <h3>Elysium</h3>
-          <button type="button" data-cmd="status">status</button>
-          <button type="button" data-cmd="block">block <span>latest</span></button>
-          <button type="button" data-fill="balance ">balance <span>&lt;0x…&gt;</span></button>
-          <button type="button" data-fill="simulate ">simulate <span>&lt;to&gt; [data] [value]</span></button>
+          <h3>Chains</h3>
+          <button type="button" data-cmd="chains">chains <span>all 9 live</span></button>
+          <button type="button" data-fill="block ">block <span>&lt;chain&gt; [n]</span></button>
+          <button type="button" data-fill="balance ">balance <span>&lt;chain&gt; &lt;address&gt;</span></button>
+          <button type="button" data-fill="simulate ">simulate <span>&lt;chain&gt; &lt;to&gt; [amount]</span></button>
         </div>
         <div class="tp-group">
           <h3>Chronicle</h3>
@@ -83,7 +83,7 @@
     <section class="terminal tp-term" aria-label="KLIEO terminal">
       <div class="term-bar">
         <i></i><i></i><i></i>
-        <span>klieo@elysium — mcp session</span>
+        <span>klieo@multichain — mcp session</span>
         <button class="tp-tool" type="button" id="btn-copy" title="Copy transcript">copy</button>
         <button class="tp-tool" type="button" id="btn-clear" title="Clear (ctrl+L)">clear</button>
         <em class="term-badge" id="term-badge">connecting…</em>
@@ -91,7 +91,7 @@
       <div class="term-body" id="term-body" aria-live="polite"></div>
       <form class="term-input" id="term-form" autocomplete="off">
         <span class="prompt">❯</span>
-        <input id="term-in" type="text" spellcheck="false" placeholder="type a command or paste a contract address…  (try: help)" aria-label="Terminal input" autofocus />
+        <input id="term-in" type="text" spellcheck="false" placeholder="type a command or paste a contract address…  (try: help, chains)" aria-label="Terminal input" autofocus />
         <button class="btn btn--gold btn--sm" type="submit">Invoke</button>
       </form>
     </section>
@@ -114,8 +114,13 @@
       function refresh() {
         return K.api("/api/stats").then(function (st) {
           var s = $("#st-server"); s.className = "ok"; s.innerHTML = '<i class="dot"></i>live';
-          set("#st-net", st.network.name + (st.network.chainId ? " · " + st.network.chainId : ""));
-          set("#st-block", st.network.ok ? st.network.block.toLocaleString("en-US") : "unreachable", st.network.ok ? "" : "bad");
+          set("#st-chains", st.chainsLive + " / " + st.chains.length, st.chainsLive === st.chains.length ? "ok" : "warn");
+          var ul = $("#tp-chains"); ul.textContent = "";
+          st.chains.forEach(function (c) {
+            var li = document.createElement("li"); li.className = c.ok ? "ok" : "bad"; li.title = c.ok ? c.latencyMs + " ms" : c.error;
+            var b = document.createElement("b"); b.textContent = c.name; var s = document.createElement("span"); s.textContent = c.ok ? c.block.toLocaleString("en-US") : "down";
+            li.appendChild(b); li.appendChild(s); ul.appendChild(li);
+          });
           set("#st-mem", st.memory === "ephemeral" ? "ephemeral (no Redis)" : st.memory, st.memory === "ephemeral" ? "warn" : "");
           set("#st-chr", String(st.chronicles));
           set("#st-tools", String(st.tools));

@@ -13,10 +13,6 @@ export const config = {
   // Comma-separated hostnames allowed in the Host header (DNS-rebinding protection). Empty = allow any.
   allowedHosts: (process.env.KLIEO_ALLOWED_HOSTS || "").split(",").map((s) => s.trim()).filter(Boolean),
 
-  // Elysium network (EVM JSON-RPC). Default: Kinetiq Elysium public RPC.
-  elysiumRpcUrl: process.env.ELYSIUM_RPC_URL || "https://rpc.elysium.kinetiq.xyz",
-  elysiumName: process.env.ELYSIUM_NETWORK_NAME || "Elysium",
-  elysiumSymbol: process.env.ELYSIUM_NATIVE_SYMBOL || "HYPE",
-  elysiumExplorer: process.env.ELYSIUM_EXPLORER_URL || "",
+  // Chain RPCs live in chains.js (override with RPC_<CHAIN>=url1,url2).
 
 };

@@ -1,9 +1,16 @@
 // The website terminal: parses a command line and runs the matching tool.
 import { TOOLS, toolByName } from "./tools.js";
-import { config } from "./config.js";
+import { CHAINS, CHAIN_IDS, resolveChain } from "./chains.js";
 
 const call = (name, args, ctx) => toolByName[name].run(args, ctx);
 const L = (cls, text) => ({ cls, text });
+// "<chain> <rest…>" in either order: returns [chain, other args]
+function chainArgs(rest, usage) {
+  const i = rest.findIndex((x) => { try { resolveChain(x); return true; } catch { return false; } });
+  if (i < 0) throw new Error(`${usage} — chains: ${CHAIN_IDS.join(", ")}`);
+  return [resolveChain(rest[i]), rest.filter((_, j) => j !== i)];
+}
+const fmtAge = (iso) => { if (!iso) return "?"; const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 90 ? `${s}s ago` : `${Math.round(s / 60)}m ago`; };
 
 export async function runCommand(input, ctx) {
   const line = String(input || "").trim().slice(0, 4000);
@@ -11,7 +18,7 @@ export async function runCommand(input, ctx) {
   const cmd = (cmdRaw || "").toLowerCase();
   const arg = rest.join(" ").trim();
   // A bare contract address (pasted on its own, optionally with a chain) is a token scan.
-  const isAddr = /^(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(cmdRaw || "");
+  const isAddr = /^(0x[0-9a-fA-F]{40}|0x[0-9a-fA-F]{50,64}|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(cmdRaw || "");
   if (isAddr && rest.length <= 1) return runCommand(`scan ${line}`, ctx);
   const out = [];
   let muse = null;
@@ -25,16 +32,18 @@ export async function runCommand(input, ctx) {
         L("sys", "invocations:"),
         L("", "  scan <CA> [chain]         token safety score, bundles & warnings"),
         L("", "  tools                     list Klieo's MCP tools"),
-        L("", "  status                    live Elysium network state"),
-        L("", "  block [number]            read a block (latest if omitted)"),
-        L("", "  balance <0x…>             native balance of an address"),
-        L("", "  simulate <0x…> [amount]   dry-run a transfer (never signed)"),
+        L("", "  chains                    live status of all 9 chains"),
+        L("", "  status [chain]            one chain's state (all if omitted)"),
+        L("", "  block <chain> [number]    read a block (latest if omitted)"),
+        L("", "  balance <chain> <address> native balance of a wallet"),
+        L("", "  simulate <chain> <0x…> [amount]  dry-run a transfer (EVM, never signed)"),
         L("", "  remember <text>           write to chronicle memory"),
         L("", "  recall [keywords]         search chronicle memory"),
         L("", "  verify                    check the chronicle hash chain"),
         L("", "  bind <https://…/mcp>      discover another MCP server's tools"),
         L("", "  clear                     clear the screen"),
-        L("", "  tip: paste a contract address on its own to scan it")
+        L("", "  tip: paste a contract address on its own to scan it"),
+        L("sys", `chains: ${CHAIN_IDS.join(" · ")}`)
       );
       break;
     case "tools":
@@ -50,7 +59,7 @@ export async function runCommand(input, ctx) {
       out.push(L("tool", `→ tools/call klieo_token_scan { address: "${ca}"${chain ? `, chain: "${chain}"` : ""} }`));
       const r = await call("klieo_token_scan", { address: ca, chain }, ctx);
       const name = `${r.token.name || "Unknown"} (${r.token.symbol || "?"})`;
-      out.push(L(r.score >= 60 ? "ok" : "err", `${r.score >= 80 ? "✓" : r.score >= 40 ? "!" : "✗"} ${name} · ${r.token.chain} · score ${r.score}/100 · ${r.verdict}`));
+      out.push(L(r.score >= 60 ? "ok" : "err", `${r.score >= 80 ? "✓" : r.score >= 40 ? "!" : "✗"} ${name} · ${r.token.chainName || r.token.chain} · score ${r.score}/100 · ${r.verdict}`));
       const m = r.market;
       if (m) out.push(L("", `  price $${m.priceUsd ?? "?"} · liq $${(m.liquidityUsd ?? 0).toLocaleString("en-US")} · mcap $${(m.marketCap ?? m.fdv ?? 0).toLocaleString("en-US")} · age ${m.pairAgeHours != null ? (m.pairAgeHours < 48 ? m.pairAgeHours + "h" : Math.round(m.pairAgeHours / 24) + "d") : "?"}`));
       const icon = { pass: "✓", warn: "!", fail: "✗", info: "·", unknown: "?" };
@@ -61,34 +70,43 @@ export async function runCommand(input, ctx) {
       out.push(L("sys", "  " + r.disclaimer));
       break;
     }
+    case "chains":
     case "status": {
-      out.push(L("tool", "→ tools/call elysium_network_status"));
-      const s = await call("elysium_network_status", {}, ctx);
-      out.push(L("ok", `✓ ${s.network} · chain ${s.chainId} · block ${s.block?.toLocaleString("en-US")}`));
-      out.push(L("", `  block time ${s.blockTime} · ${s.txInBlock ?? "?"} tx · gas ${s.gasPriceGwei ?? "?"} gwei`));
+      const one = rest[0] ? resolveChain(rest[0]) : null;
+      out.push(L("tool", `→ tools/call chain_status${one ? ` { chain: "${one}" }` : ""}`));
+      const res = await call("chain_status", { chain: one || undefined }, ctx);
+      const list = one ? [res] : res.chains;
+      for (const c of list) {
+        if (!c.ok) { out.push(L("err", `  ✗ ${c.name.padEnd(16)} unreachable — ${c.error}`)); continue; }
+        out.push(L("ok", `  ✓ ${c.name.padEnd(16)} block ${String(c.block.toLocaleString("en-US")).padStart(13)} · ${fmtAge(c.blockTime)}${c.gasPriceGwei ? ` · gas ${Number(c.gasPriceGwei).toPrecision(3)} gwei` : ""} · ${c.latencyMs} ms`));
+      }
+      if (!one) out.push(L("sys", `  ${list.filter((c) => c.ok).length}/${list.length} chains live`));
       break;
     }
     case "block": {
-      const n = arg ? Number(arg) : undefined;
-      if (arg && !Number.isInteger(n)) throw new Error("Usage: block [number]");
-      out.push(L("tool", `→ tools/call elysium_get_block { number: ${arg || "latest"} }`));
-      const b = await call("elysium_get_block", { number: n }, ctx);
-      out.push(L("ok", `✓ block ${b.number.toLocaleString("en-US")} · ${b.time}`));
-      out.push(L("", `  hash ${b.hash}`), L("", `  ${b.transactions} tx · gas ${b.gasUsed.toLocaleString("en-US")} / ${b.gasLimit.toLocaleString("en-US")}`));
+      const [chain, more] = chainArgs(rest, "Usage: block <chain> [number]");
+      const n = more[0] ? Number(more[0]) : undefined;
+      if (more[0] && !Number.isInteger(n)) throw new Error("Usage: block <chain> [number]");
+      out.push(L("tool", `→ tools/call chain_get_block { chain: "${chain}", number: ${more[0] || "latest"} }`));
+      const b = await call("chain_get_block", { chain, number: n }, ctx);
+      out.push(L("ok", `✓ ${CHAINS[chain].name} ${chain === "solana" ? "slot" : "block"} ${b.number.toLocaleString("en-US")} · ${b.time}`));
+      out.push(L("", `  hash ${b.hash}`), L("", `  ${b.transactions} tx${b.gasUsed != null ? ` · gas ${b.gasUsed.toLocaleString("en-US")} / ${b.gasLimit.toLocaleString("en-US")}` : ""}`));
       break;
     }
     case "balance": {
-      if (!arg) throw new Error("Usage: balance <0x address>");
-      out.push(L("tool", `→ tools/call elysium_get_balance { address: "${arg}" }`));
-      const b = await call("elysium_get_balance", { address: arg }, ctx);
-      out.push(L("ok", `✓ ${b.balance} ${b.symbol}`));
+      const [chain, more] = chainArgs(rest, "Usage: balance <chain> <address>");
+      if (!more[0]) throw new Error("Usage: balance <chain> <address>");
+      out.push(L("tool", `→ tools/call chain_get_balance { chain: "${chain}", address: "${more[0]}" }`));
+      const b = await call("chain_get_balance", { chain, address: more[0] }, ctx);
+      out.push(L("ok", `✓ ${b.balance} ${b.symbol} on ${CHAINS[chain].name}`));
       break;
     }
     case "simulate": {
-      const [to, value = "0"] = rest;
-      if (!to) throw new Error("Usage: simulate <0x to> [amount]");
-      out.push(L("tool", `→ tools/call elysium_tx_simulate { to: "${to}", value: "${value}" }`));
-      const s = await call("elysium_tx_simulate", { to, value }, ctx);
+      const [chain, more] = chainArgs(rest, "Usage: simulate <chain> <0x to> [amount]");
+      const [to, value = "0"] = more;
+      if (!to) throw new Error("Usage: simulate <chain> <0x to> [amount]");
+      out.push(L("tool", `→ tools/call chain_tx_simulate { chain: "${chain}", to: "${to}", value: "${value}" }`));
+      const s = await call("chain_tx_simulate", { chain, to, value }, ctx);
       out.push(L(s.success ? "ok" : "sys", s.success ? `✓ call succeeds · gas ≈ ${s.gasEstimate ?? "?"}` : `✗ would revert: ${s.revert}`));
       out.push(L("sys", "  dry-run only — nothing was signed or broadcast"));
       break;
@@ -130,4 +148,3 @@ export async function runCommand(input, ctx) {
   return { lines: out, muse };
 }
 
-export const networkInfo = () => ({ name: config.elysiumName, symbol: config.elysiumSymbol, rpc: config.elysiumRpcUrl });

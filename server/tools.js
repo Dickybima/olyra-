@@ -1,7 +1,7 @@
 // Klieo's gifts — one definition, exposed both as MCP tools and to the website terminal.
 import * as z from "zod/v4";
 import * as chronicle from "./chronicle.js";
-import * as elysium from "./elysium.js";
+import * as chains from "./chains.js";
 import { listRemoteTools } from "./bind.js";
 import { config } from "./config.js";
 import { scanToken } from "./token.js";
@@ -23,10 +23,10 @@ export const TOOLS = [
   {
     name: "klieo_token_scan",
     title: "Token Oracle · Scan",
-    description: "Research a token by contract address (Solana mint or EVM 0x…): market data, contract safety (mint/freeze authority, honeypot, taxes, owner privileges), liquidity lock, holder concentration, insider wallets and bundle detection at launch. Returns a 0–100 safety score, a verdict (SAFE / CAUTION / RISKY / DANGER) and warnings. Not financial advice.",
+    description: "Research a token by contract address on any of the nine supported chains (Solana, Base, BNB Chain, Arbitrum, Optimism, Polygon, Robinhood Chain, Elysium, Starknet): market data, contract safety (mint/freeze authority, honeypot, taxes, owner privileges), liquidity lock, holder concentration, insider wallets and bundle detection at launch. Returns a 0–100 safety score, a verdict (SAFE / CAUTION / RISKY / DANGER) and warnings. Not financial advice.",
     inputSchema: {
-      address: z.string().min(32).max(64).describe("Contract address / mint (CA)"),
-      chain: z.string().max(20).optional().describe("Optional chain: solana, ethereum, base, bsc, arbitrum, polygon, elysium… (auto-detected if omitted)"),
+      address: z.string().min(32).max(66).describe("Contract address / mint (CA)"),
+      chain: z.string().max(20).optional().describe("Optional chain: solana, base, bsc, arbitrum, optimism, polygon, robinhood, elysium, starknet (auto-detected if omitted)"),
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
     run: async ({ address, chain }, ctx) => { chargeScan(ctx.ip); return scanToken(address, chain); },
@@ -70,41 +70,42 @@ export const TOOLS = [
     run: async ({ url }) => listRemoteTools(url),
   },
   {
-    name: "elysium_network_status",
-    title: "Elysium · Network status",
-    description: "Read live Elysium network state: chain id, latest block, block time and gas price.",
-    inputSchema: {},
+    name: "chain_status",
+    title: "Chains · Status",
+    description: `Live status of the supported chains (${chains.CHAIN_IDS.join(", ")}): latest block, block time, gas price and RPC latency. Omit chain for all nine.`,
+    inputSchema: { chain: z.string().max(20).optional().describe("One chain, or omit for all") },
     annotations: { readOnlyHint: true, openWorldHint: true },
-    run: async () => elysium.status(),
+    run: async ({ chain }) => (chain ? chains.status(chains.resolveChain(chain)) : { chains: await chains.statusAll() }),
   },
   {
-    name: "elysium_get_block",
-    title: "Elysium · Get block",
-    description: "Fetch an Elysium block by number (or the latest block).",
-    inputSchema: { number: z.number().int().min(0).optional().describe("Block number; omit for latest") },
+    name: "chain_get_block",
+    title: "Chains · Get block",
+    description: "Fetch a block (or Solana slot) by number on any supported chain, or the latest one.",
+    inputSchema: { chain: z.string().max(20).describe(`Chain: ${chains.CHAIN_IDS.join(", ")}`), number: z.number().int().min(0).optional().describe("Block number / slot; omit for latest") },
     annotations: { readOnlyHint: true, openWorldHint: true },
-    run: async ({ number }) => elysium.getBlock(number),
+    run: async ({ chain, number }) => chains.getBlock(chains.resolveChain(chain), number),
   },
   {
-    name: "elysium_get_balance",
-    title: "Elysium · Get balance",
-    description: "Read the native-token balance of an address on Elysium.",
-    inputSchema: { address: z.string().regex(/^0x[0-9a-fA-F]{40}$/).describe("0x address") },
+    name: "chain_get_balance",
+    title: "Chains · Get balance",
+    description: "Native balance of a wallet on any supported chain (ETH, BNB, POL, SOL, HYPE; STRK on Starknet).",
+    inputSchema: { chain: z.string().max(20).describe(`Chain: ${chains.CHAIN_IDS.join(", ")}`), address: z.string().min(32).max(66).describe("Wallet address") },
     annotations: { readOnlyHint: true, openWorldHint: true },
-    run: async ({ address }) => elysium.getBalance(address),
+    run: async ({ chain, address }) => chains.getBalance(chains.resolveChain(chain), address),
   },
   {
-    name: "elysium_tx_simulate",
-    title: "Elysium · Simulate transaction",
-    description: "Dry-run a transaction on Elysium (eth_call + gas estimate). Nothing is signed or broadcast.",
+    name: "chain_tx_simulate",
+    title: "Chains · Simulate transaction",
+    description: "Dry-run a transaction on an EVM chain (eth_call + gas estimate). Nothing is signed or broadcast.",
     inputSchema: {
+      chain: z.string().max(20).describe(`Chain: ${chains.CHAIN_IDS.join(", ")}`),
       to: z.string().regex(/^0x[0-9a-fA-F]{40}$/).describe("Destination 0x address"),
       from: z.string().regex(/^0x[0-9a-fA-F]{40}$/).optional().describe("Sender 0x address"),
       value: z.string().regex(/^\d+(\.\d+)?$/).optional().describe("Amount of the native token, e.g. \"0.5\""),
       data: z.string().regex(/^0x([0-9a-fA-F]{2})*$/).optional().describe("Calldata hex"),
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
-    run: async (args) => elysium.simulate(args),
+    run: async ({ chain, ...args }) => chains.simulate(chains.resolveChain(chain), args),
   },
 ];
 

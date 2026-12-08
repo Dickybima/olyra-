@@ -1,4 +1,4 @@
-/* KLIEO — the colonnade of Elysium (three.js)
+/* KLIEO — the colonnade (three.js)
    A marble walk toward the temple gate; scroll carries the camera through the doors into light. */
 import * as THREE from "../vendor/three.module.min.js";
 

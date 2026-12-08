@@ -634,3 +634,17 @@ code.inline { font-family: var(--f-mono); font-size: .85em; font-style: normal; 
   .btn-x span { margin: 0; }
   .btn-x-text { display: none; }
 }
+
+/* ---------- Nine chains ---------- */
+.chain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 920px; margin: 56px auto 0; }
+.chain { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center;
+  padding: 18px 20px; border-radius: 14px; background: rgba(255,255,255,.62); border: 1px solid rgba(176,138,67,.28); transition: border-color .3s, transform .3s; }
+.chain:hover { border-color: rgba(176,138,67,.6); transform: translateY(-2px); }
+.chain i { grid-row: span 2; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-faint); }
+.chain.ok i { background: #5e9b6d; box-shadow: 0 0 0 4px rgba(94,155,109,.18); animation: breathe 2s ease-in-out infinite; }
+.chain.down i { background: #c27a5e; }
+.chain b { font-family: var(--f-display); font-weight: 500; font-size: 15px; letter-spacing: .08em; }
+.chain span { font-family: var(--f-mono); font-size: 12px; color: var(--ink-soft); }
+.steps--row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; max-width: 1000px; margin: 70px auto 0; }
+@media (max-width: 820px) { .chain-grid { grid-template-columns: repeat(2, 1fr); } .steps--row { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .chain-grid { grid-template-columns: 1fr; } .steps--row { grid-template-columns: 1fr; } }

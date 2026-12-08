@@ -2,24 +2,22 @@
 // market data, contract safety, holder concentration, bundle detection, a 0–100 safety score and warnings.
 //
 // Sources: DexScreener (market), GoPlus (EVM + Solana contract security), Honeypot.is (EVM buy/sell simulation),
-// RugCheck (Solana risks, holders, insiders), Solana RPC (first-slot bundle analysis), Elysium RPC (Elysium tokens).
-import { erc20Info } from "./elysium.js";
+// RugCheck (Solana risks, holders, insiders), Solana RPC (first-slot bundle analysis), chain RPCs (on-chain reads).
+// Chains: Solana, Base, BNB Chain, Arbitrum, Optimism, Polygon, Robinhood Chain, Elysium, Starknet (see chains.js).
+import { CHAINS, CHAIN_IDS, resolveChain, erc20Info, starknetTokenInfo, evmChainsWithCode, isEvmAddress, isSolanaAddress, isStarknetAddress } from "./chains.js";
 
 const SOLANA_RPC = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
 const SOLANA_MAX_PAGES = Number(process.env.KLIEO_BUNDLE_MAX_PAGES || 5); // 1000 signatures per page
 const UA = { "user-agent": "klieo/1.0", accept: "application/json" };
 
-// DexScreener chain id → GoPlus chain id
-const GOPLUS_CHAIN = {
-  ethereum: "1", bsc: "56", base: "8453", arbitrum: "42161", polygon: "137", optimism: "10", avalanche: "43114",
-  blast: "81457", linea: "59144", scroll: "534352", zksync: "324", mantle: "5000", fantom: "250", cronos: "25",
-  opbnb: "204", sonic: "146", unichain: "130", abstract: "2741", berachain: "80094", hyperevm: "999", sei: "1329",
-};
-const HONEYPOT_CHAIN = { ethereum: 1, bsc: 56, base: 8453 };
 const DEAD = new Set(["0x0000000000000000000000000000000000000000", "0x000000000000000000000000000000000000dead"]);
 
-const isEvm = (a) => /^0x[0-9a-fA-F]{40}$/.test(a);
-const isSolana = (a) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a);
+const isEvm = isEvmAddress, isSolana = isSolanaAddress, isStarknet = isStarknetAddress;
+const sameAddr = (a, b) => {
+  if (!a || !b) return false;
+  if (/^0x[0-9a-f]+$/i.test(a) && /^0x[0-9a-f]+$/i.test(b)) return BigInt(a) === BigInt(b);
+  return a === b;
+};
 const num = (v) => (v == null || v === "" ? null : Number(v));
 const round = (v, d = 2) => (v == null || !isFinite(v) ? null : Math.round(v * 10 ** d) / 10 ** d);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,13 +30,17 @@ async function getJson(url, opts = {}, timeout = 12000) {
 const settle = (p) => p.then((value) => ({ ok: true, value }), (error) => ({ ok: false, error: error.message || String(error) }));
 
 /* ------------------------------------------------------------------ market */
-async function dexscreener(address) {
+async function dexscreener(address, only) {
   const d = await getJson(`https://api.dexscreener.com/latest/dex/tokens/${address}`);
-  const pairs = (d.pairs || []).filter((p) => p.baseToken?.address?.toLowerCase() === address.toLowerCase() || p.quoteToken?.address?.toLowerCase() === address.toLowerCase());
+  const pairs = (d.pairs || [])
+    .filter((p) => CHAINS[p.chainId] && (!only || p.chainId === only))
+    .filter((p) => sameAddr(p.baseToken?.address, address) || sameAddr(p.quoteToken?.address, address));
   if (!pairs.length) return null;
   pairs.sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
   const p = pairs[0];
-  const isBase = p.baseToken.address.toLowerCase() === address.toLowerCase();
+  const sameChain = pairs.filter((x) => x.chainId === p.chainId);
+  pairs.length = 0; pairs.push(...sameChain);
+  const isBase = sameAddr(p.baseToken.address, address);
   const tok = isBase ? p.baseToken : p.quoteToken;
   const created = Math.min(...pairs.map((x) => x.pairCreatedAt || Infinity));
   return {
@@ -134,8 +136,9 @@ const short = (a) => (a ? `${a.slice(0, 4)}…${a.slice(-4)}` : "?");
 
 /* ------------------------------------------------------------------ EVM */
 async function scanEvm(address, chain, r, out) {
-  const gpId = GOPLUS_CHAIN[chain];
-  const hpId = HONEYPOT_CHAIN[chain];
+  const gpId = CHAINS[chain]?.goplus;
+  const hpId = CHAINS[chain]?.honeypot;
+  if (!gpId) return scanOnchainEvm(address, chain, r, out);
   const [gp, hp] = await Promise.all([
     gpId ? settle(getJson(`https://api.gopluslabs.io/api/v1/token_security/${gpId}?contract_addresses=${address}`)) : Promise.resolve({ ok: false, error: `GoPlus does not cover ${chain}` }),
     hpId ? settle(getJson(`https://api.honeypot.is/v2/IsHoneypot?address=${address}&chainID=${hpId}`)) : Promise.resolve(null),
@@ -233,12 +236,13 @@ async function scanEvm(address, chain, r, out) {
   }
 }
 
-/* ------------------------------------------------------------------ Elysium (on-chain only) */
-async function scanElysium(address, r, out) {
-  out.sources.push("Elysium RPC");
-  const info = await erc20Info(address);
+/* ------------------------------------------------------------------ EVM without a security API (on-chain only) */
+async function scanOnchainEvm(address, chain, r, out) {
+  const c = CHAINS[chain];
+  out.sources.push(`${c.name} RPC`);
+  const info = await erc20Info(chain, address);
   if (!info.isContract) {
-    r.warn("danger", "Not listed on any tracked DEX, and no contract exists at this address on Elysium. Pass the chain name if it lives elsewhere.", 100, 0);
+    r.warn("danger", `No contract exists at this address on ${c.name}.`, 100, 0);
     r.check("Contract", "fail", "No code at address");
     return;
   }
@@ -250,7 +254,26 @@ async function scanElysium(address, r, out) {
   r.check("Ownership", renounced ? "pass" : "warn", renounced ? "Renounced / no owner()" : `Owner ${short(info.owner)}`);
   if (!renounced) r.warn("warn", "Owner has not renounced control of the contract.", 8);
   if (info.isProxyLike) r.warn("warn", "Contract looks like a proxy — its logic can be swapped.", 10);
-  r.warn("info", "Elysium tokens are checked on-chain only (no third-party security scanner covers this chain yet).", 10);
+  r.warn("info", `${c.name} tokens are checked on-chain only (no third-party security scanner covers this chain yet), so the score is capped at 75.`, 10, 75);
+}
+
+/* ------------------------------------------------------------------ Starknet (on-chain only) */
+async function scanStarknet(address, r, out) {
+  out.sources.push("Starknet RPC");
+  const info = await starknetTokenInfo(address);
+  if (!info.isContract) {
+    r.warn("danger", "No contract is deployed at this address on Starknet.", 100, 0);
+    r.check("Contract", "fail", "Not deployed");
+    return;
+  }
+  out.token.name ||= info.name; out.token.symbol ||= info.symbol;
+  out.onchain = info;
+  r.check("Contract", "pass", `Class ${short(info.classHash)}`);
+  r.check("Token interface", info.name || info.symbol ? "pass" : "warn", info.name || info.symbol ? `${info.name || "?"} (${info.symbol || "?"}) · ${info.decimals} decimals` : "name()/symbol() not readable");
+  r.check("Total supply", info.totalSupply ? "info" : "warn", info.totalSupply || "unknown");
+  if (info.owner) { r.check("Ownership", "warn", `Owner ${short(info.owner)}`); r.warn("warn", "Contract has an owner who may hold admin powers (mint, upgrade, pause).", 8); }
+  else r.check("Ownership", "pass", info.hasOwnerFn ? "Renounced (owner = 0)" : "No owner() function");
+  r.warn("info", "Starknet tokens are checked on-chain only (no third-party security scanner covers Starknet yet), so the score is capped at 75.", 10, 75);
 }
 
 /* ------------------------------------------------------------------ Solana */
@@ -495,26 +518,29 @@ async function scanSolana(address, r, out, market) {
 /* ------------------------------------------------------------------ entry */
 export async function scanToken(addressRaw, chainHint) {
   const address = String(addressRaw || "").trim();
-  const hint = (chainHint || "").toLowerCase().trim() || null;
-  if (!isEvm(address) && !isSolana(address)) throw new Error("That does not look like a contract address (EVM 0x… or Solana mint).");
+  const hint = resolveChain(chainHint, { required: false });
+  if (!isEvm(address) && !isSolana(address) && !isStarknet(address)) throw new Error("That does not look like a contract address (EVM 0x…, Starknet 0x…, or Solana mint).");
 
   const out = { token: { address, chain: null }, market: null, sources: ["DexScreener"], bundle: null, holders: null };
   const r = new Report();
-  const market = hint === "elysium" ? null : await dexscreener(address).catch(() => null);
-  const chain = hint || market?.chain || (isSolana(address) ? "solana" : null);
+  const market = await dexscreener(address, hint).catch(() => null);
+  let chain = hint || market?.chain || (isSolana(address) ? "solana" : isStarknet(address) ? "starknet" : null);
+  if (!chain) {
+    const found = await evmChainsWithCode(address);
+    if (!found.length) throw new Error(`No DEX listing and no contract at this address on any supported chain (${CHAIN_IDS.join(", ")}).`);
+    chain = found[0];
+  }
   out.token.chain = chain;
+  out.token.chainName = CHAINS[chain].name;
   if (market) { out.market = market; out.token.name = market.name; out.token.symbol = market.symbol; out.token.image = market.image; }
 
   if (chain === "solana") {
     await scanSolana(address, r, out, market);
-  } else if (chain === "elysium" || (!chain && isEvm(address))) {
-    out.token.chain = "elysium";
-    if (!market) r.check("Market", "unknown", "No DexScreener listing for Elysium");
-    else marketChecks(r, market);
-    await scanElysium(address, r, out);
   } else {
-    marketChecks(r, market);
-    await scanEvm(address, chain, r, out);
+    if (market) marketChecks(r, market);
+    else { r.check("Market", "fail", `No DEX pair on ${CHAINS[chain].name}`); r.warn("danger", "No trading pair found — cannot be bought or sold on a tracked DEX.", 25); }
+    if (CHAINS[chain].kind === "starknet") await scanStarknet(address, r, out);
+    else await scanEvm(address, chain, r, out);
   }
 
   const score = r.score();

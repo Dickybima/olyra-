@@ -9,5 +9,5 @@ app.use((req, res) => res.status(404).sendFile("404.html", { root: config.public
 
 app.listen(config.port, config.host, () => {
   console.log(`KLIEO listening on http://${config.host === "0.0.0.0" ? "localhost" : config.host}:${config.port}`);
-  console.log(`  MCP endpoint: /mcp  ·  Elysium RPC: ${config.elysiumRpcUrl}  ·  memory: ${storageKind()}`);
+  console.log(`  MCP endpoint: /mcp  ·  memory: ${storageKind()}`);
 });

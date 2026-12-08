@@ -51,7 +51,7 @@
     nameRow.appendChild(el("h3", "", (r.token.name || "Unknown token") + (r.token.symbol ? " · $" + r.token.symbol : "")));
     id.appendChild(nameRow);
     id.appendChild(el("span", "verdict", r.verdict));
-    var meta = el("p", "scan-meta", r.token.chain + (r.token.launchpad ? " · " + r.token.launchpad : "") + " · " + r.token.address);
+    var meta = el("p", "scan-meta", (r.token.chainName || r.token.chain) + (r.token.launchpad ? " · " + r.token.launchpad : "") + " · " + r.token.address);
     id.appendChild(meta);
     var stats = el("div", "sstats");
     stats.appendChild(stat("Price", m.priceUsd != null ? usd(m.priceUsd) : "—"));

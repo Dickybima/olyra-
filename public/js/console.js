@@ -95,7 +95,7 @@
     line("KLIEO · MCP console", "sys");
     var ready = api("/api/stats").then(function (st) {
       if (badge) { badge.textContent = "live"; badge.className = "term-badge live"; }
-      line("bound to " + st.network.name + (st.network.ok ? " · block " + st.network.block.toLocaleString("en-US") : " · RPC unreachable") + " · memory " + (st.memory || "file"), "sys");
+      line("bound to " + st.chains.length + " chains (" + st.chainsLive + " live: " + st.chains.filter(function (c) { return c.ok; }).map(function (c) { return c.chain; }).join(", ") + ") · memory " + (st.memory || "file"), "sys");
       if (st.memory === "ephemeral") line("note: no Redis configured — chronicle memory resets when the server sleeps", "sys");
       return st;
     }, function () {
