@@ -24,7 +24,7 @@ export async function runCommand(input, ctx) {
       out.push(
         L("sys", "invocations:"),
         L("", "  scan <CA> [chain]         token safety score, bundles & warnings"),
-        L("", "  tools                     list Klieo's MCP tools"),
+        L("", "  tools                     list Kleio's MCP tools"),
         L("", "  status                    live Elysium network state"),
         L("", "  block [number]            read a block (latest if omitted)"),
         L("", "  balance <0x…>             native balance of an address"),
@@ -39,7 +39,7 @@ export async function runCommand(input, ctx) {
       break;
     case "tools":
     case "tools/list":
-      out.push(L("tool", "→ tools/list"), L("ok", `✓ ${TOOLS.length} tools bound from klieo-quantum`));
+      out.push(L("tool", "→ tools/list"), L("ok", `✓ ${TOOLS.length} tools bound from kleio`));
       for (const t of TOOLS) out.push(L("", `  ${t.name.padEnd(26)} ${t.description.split(".")[0]}`));
       break;
     case "scan":
@@ -47,8 +47,8 @@ export async function runCommand(input, ctx) {
     case "check": {
       const [ca, chain] = rest;
       if (!ca) throw new Error("Usage: scan <contract address> [chain]");
-      out.push(L("tool", `→ tools/call klieo_token_scan { address: "${ca}"${chain ? `, chain: "${chain}"` : ""} }`));
-      const r = await call("klieo_token_scan", { address: ca, chain }, ctx);
+      out.push(L("tool", `→ tools/call kleio_token_scan { address: "${ca}"${chain ? `, chain: "${chain}"` : ""} }`));
+      const r = await call("kleio_token_scan", { address: ca, chain }, ctx);
       const name = `${r.token.name || "Unknown"} (${r.token.symbol || "?"})`;
       out.push(L(r.score >= 60 ? "ok" : "err", `${r.score >= 80 ? "✓" : r.score >= 40 ? "!" : "✗"} ${name} · ${r.token.chain} · score ${r.score}/100 · ${r.verdict}`));
       const m = r.market;
@@ -95,28 +95,28 @@ export async function runCommand(input, ctx) {
     }
     case "remember": {
       if (!arg) throw new Error("Usage: remember <text>");
-      out.push(L("tool", "→ tools/call klieo_chronicle_remember"));
-      const e = await call("klieo_chronicle_remember", { text: arg }, ctx);
+      out.push(L("tool", "→ tools/call kleio_chronicle_remember"));
+      const e = await call("kleio_chronicle_remember", { text: arg }, ctx);
       out.push(L("ok", `✓ chronicle #${e.index} sealed · ${e.hash.slice(0, 16)}…`));
       break;
     }
     case "recall": {
-      out.push(L("tool", `→ tools/call klieo_chronicle_recall { query: "${arg}" }`));
-      const { entries } = await call("klieo_chronicle_recall", { query: arg, limit: 5 }, ctx);
+      out.push(L("tool", `→ tools/call kleio_chronicle_recall { query: "${arg}" }`));
+      const { entries } = await call("kleio_chronicle_recall", { query: arg, limit: 5 }, ctx);
       if (!entries.length) out.push(L("sys", "  no chronicle matches — try `remember <text>` first"));
       for (const e of entries) out.push(L("", `  #${e.index} ${e.ts.slice(0, 16).replace("T", " ")}  ${e.text}`));
       break;
     }
     case "verify": {
-      out.push(L("tool", "→ tools/call klieo_chronicle_verify"));
-      const v = await call("klieo_chronicle_verify", {}, ctx);
+      out.push(L("tool", "→ tools/call kleio_chronicle_verify"));
+      const v = await call("kleio_chronicle_verify", {}, ctx);
       out.push(v.ok ? L("ok", `✓ ${v.entries} entries intact${v.head ? " · head " + v.head.slice(0, 16) + "…" : ""}`) : L("sys", `✗ chain broken at entry #${v.brokenAt}`));
       break;
     }
     case "bind": {
       if (!arg) throw new Error("Usage: bind <https://…/mcp>");
-      out.push(L("tool", `→ tools/call klieo_mcp_bind { url: "${arg}" }`));
-      const r = await call("klieo_mcp_bind", { url: arg }, ctx);
+      out.push(L("tool", `→ tools/call kleio_mcp_bind { url: "${arg}" }`));
+      const r = await call("kleio_mcp_bind", { url: arg }, ctx);
       out.push(L("ok", `✓ bound ${r.server} · ${r.tools.length} tools`));
       for (const t of r.tools.slice(0, 30)) out.push(L("", `  ${t.name}  ${t.description}`));
       break;

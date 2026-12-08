@@ -1,4 +1,4 @@
-// Discover the tools of another MCP server (Streamable HTTP) — Klieo's "binding" gift.
+// Discover the tools of another MCP server (Streamable HTTP) — Kleio's "binding" gift.
 import dns from "node:dns/promises";
 import net from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -26,7 +26,7 @@ async function assertPublicUrl(raw) {
 
 export async function listRemoteTools(raw) {
   const url = await assertPublicUrl(raw);
-  const client = new Client({ name: "klieo-quantum", version: "1.0.0" });
+  const client = new Client({ name: "kleio", version: "1.0.0" });
   const transport = new StreamableHTTPClientTransport(url, {
     fetch: (input, init) => fetch(input, { ...init, redirect: "error", signal: AbortSignal.timeout(10000) }),
   });

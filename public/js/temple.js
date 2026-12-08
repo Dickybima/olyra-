@@ -1,4 +1,4 @@
-/* KLIEO QUANTUM — the colonnade of Elysium (three.js)
+/* KLEIO — the colonnade of Elysium (three.js)
    A marble walk toward the temple gate; scroll carries the camera through the doors into light. */
 import * as THREE from "../vendor/three.module.min.js";
 
@@ -230,7 +230,7 @@ export function start() {
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   addEventListener("pointermove", (e) => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; });
   let enterT = null;
-  addEventListener("klieo:enter", () => { enterT = performance.now(); });
+  addEventListener("kleio:enter", () => { enterT = performance.now(); });
   if (!document.body.classList.contains("is-loading")) enterT = performance.now() - 5000;
 
   function resize() {
@@ -253,7 +253,7 @@ export function start() {
     const r = hero.getBoundingClientRect();
     if (r.bottom < -50) return; // hero off-screen: rest
     const t = clock.getElapsedTime();
-    const target = window.__klieoProgress || 0;
+    const target = window.__kleioProgress || 0;
     smoothP += (target - smoothP) * 0.08;
     const p = smoothP;
 

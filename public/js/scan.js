@@ -1,4 +1,4 @@
-/* Token Oracle — calls /api/scan (the same klieo_token_scan MCP tool) and renders the report. */
+/* Token Oracle — calls /api/scan (the same kleio_token_scan MCP tool) and renders the report. */
 (function () {
   var SITE = window.KLIEO_SITE || {};
   var API = (SITE.apiBase || "").replace(/\/$/, "");
@@ -138,14 +138,14 @@
     if (!ca) return;
     btn.disabled = true; btn.textContent = "Scanning…";
     clear(out);
-    var load = el("div", "scan-loading"); load.appendChild(el("i")); load.appendChild(el("span", "", "Klieo is reading the chain — market, contract, holders, launch bundle… (up to ~20 s)"));
+    var load = el("div", "scan-loading"); load.appendChild(el("i")); load.appendChild(el("span", "", "Kleio is reading the chain — market, contract, holders, launch bundle… (up to ~20 s)"));
     out.appendChild(load);
     var url = API + "/api/scan?address=" + encodeURIComponent(ca) + (chain ? "&chain=" + encodeURIComponent(chain) : "");
     fetch(url).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (j) { if (!res.ok) throw new Error(j.error || ("HTTP " + res.status)); return j; });
     }).then(render).catch(function (err) {
       clear(out);
-      out.appendChild(el("p", "scan-err", "Scan failed: " + (err.message === "Failed to fetch" ? "the KLIEO server is offline." : err.message)));
+      out.appendChild(el("p", "scan-err", "Scan failed: " + (err.message === "Failed to fetch" ? "the KLEIO server is offline." : err.message)));
     }).then(function () { btn.disabled = false; btn.textContent = "Scan Token"; });
   });
 

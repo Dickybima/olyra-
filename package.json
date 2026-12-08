@@ -1,7 +1,7 @@
 {
-  "name": "klieo-quantum",
+  "name": "kleio",
   "version": "1.0.0",
-  "description": "KLIEO QUANTUM — autonomous MCP agent on the Elysium network (website + MCP server)",
+  "description": "KLEIO — autonomous MCP agent on the Elysium network (website + MCP server)",
   "type": "module",
   "main": "server/index.js",
   "scripts": {

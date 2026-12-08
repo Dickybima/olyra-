@@ -52,7 +52,7 @@ const redisStore = {
 
 /* ---------- File store ---------- */
 const onVercel = Boolean(process.env.VERCEL);
-const dir = process.env.KLIEO_DATA_DIR || (onVercel ? "/tmp/klieo" : config.dataDir);
+const dir = process.env.KLIEO_DATA_DIR || (onVercel ? "/tmp/kleio" : config.dataDir);
 const FILE = path.join(dir, "chronicles.json");
 let cache = null;
 
