@@ -186,7 +186,6 @@
   $("#mcp-url").textContent = JSON.stringify(origin + "/mcp");
   var x = $("#x-link");
   if (SITE.xUrl) x.href = SITE.xUrl;
-  else { x.removeAttribute("target"); x.title = "Coming soon"; x.addEventListener("click", function (e) { e.preventDefault(); }); }
   var toggle = $("#nav-toggle");
   toggle.addEventListener("click", function () {
     var open = !nav.classList.contains("open");

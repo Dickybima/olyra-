@@ -62,3 +62,6 @@ body.tp { margin: 0; min-height: 100vh; background: var(--sage-ink); color: var(
 .tp-chains li b::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #c9e3b5; }
 .tp-chains li.bad b::before { background: #f0b9a4; }
 .tp-chains li span { color: var(--sage-2); }
+.tp-links a.tp-x { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(217,189,124,.45); color: var(--gold-2); font-family: system-ui, sans-serif; font-size: 15px; letter-spacing: 0; }
+.tp-links a.tp-x:hover { background: rgba(217,189,124,.1); }
+@media (max-width: 900px) { .tp-links a.tp-x { display: inline-grid; } }
