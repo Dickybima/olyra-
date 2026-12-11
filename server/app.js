@@ -78,16 +78,6 @@ app.get("/api/stats", async (req, res) => {
   });
 });
 
-app.get("/api/token", async (req, res) => {
-  try {
-    const { klieoTokenOverview } = await import("./klieo-token.js");
-    res.set("cache-control", "public, max-age=10, s-maxage=15, stale-while-revalidate=30");
-    res.json(await klieoTokenOverview());
-  } catch (err) {
-    res.status(502).json({ error: err.message || String(err) });
-  }
-});
-
 app.get("/api/scan", async (req, res) => {
   const { address, chain } = req.query;
   if (typeof address !== "string" || !address.trim()) return res.status(400).json({ error: "address is required" });
