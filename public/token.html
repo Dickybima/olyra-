@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>$KLIE0 — KLIEO</title>
+  <meta name="description" content="$KLIE0 on Robinhood Chain: live chart, price, market cap, liquidity and holders." />
+  <meta name="theme-color" content="#16271e" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href="https://www.klieo.io/token" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="KLIEO" />
+  <meta property="og:url" content="https://www.klieo.io/token" />
+  <meta property="og:title" content="$KLIE0 — KLIEO" />
+  <meta property="og:description" content="Live chart, market cap and holders of $KLIE0 on Robinhood Chain." />
+  <meta property="og:image" content="https://www.klieo.io/assets/img/og-klieo.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@klieoagent" />
+  <meta name="twitter:title" content="$KLIE0 — KLIEO" />
+  <meta name="twitter:description" content="Live chart, market cap and holders of $KLIE0 on Robinhood Chain." />
+  <meta name="twitter:image" content="https://www.klieo.io/assets/img/og-klieo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/terminal.css" />
+  <link rel="stylesheet" href="css/token.css" />
+</head>
+<body class="tp tk">
+  <div class="tp-bg" aria-hidden="true"></div>
+
+  <header class="tp-top">
+    <a class="tp-brand" href="./" aria-label="KLIEO home">
+      <img src="assets/img/logo-klieo.svg" alt="" width="34" height="34" />
+      <span>KLIEO</span>
+    </a>
+    <span class="tp-title">$KLIE0</span>
+    <nav class="tp-links" aria-label="Pages">
+      <a href="./">Home</a>
+      <a href="terminal">Terminal</a>
+      <a href="codex.html">Codex</a>
+      <a class="tp-token is-on" href="token">$KLIE0</a>
+      <a class="tp-x" href="https://x.com/klieoagent" target="_blank" rel="noopener" aria-label="KLIEO on X (@klieoagent)">𝕏</a>
+    </nav>
+  </header>
+
+  <main class="tk-main">
+    <section class="tk-head">
+      <div class="tk-id">
+        <img class="tk-logo" id="tk-logo" src="assets/img/logo-klieo.svg" alt="" width="64" height="64" />
+        <div>
+          <h1><span id="tk-sym">$KLIE0</span> <small id="tk-name">Klieo</small></h1>
+          <div class="tk-meta"><span class="tk-chain" id="tk-chain">Robinhood Chain</span><span id="tk-dex">Uniswap</span><span id="tk-age"></span></div>
+        </div>
+      </div>
+      <div class="tk-price">
+        <b id="tk-price">—</b>
+        <span id="tk-chg" class="tk-chg">—</span>
+      </div>
+    </section>
+
+    <div class="tk-ca">
+      <span class="tk-ca-l">CA</span>
+      <code id="tk-ca">0x1655dfcb23d6fc7c13c8ffe37dea9546e56d87ce</code>
+      <button type="button" id="tk-copy">Copy</button>
+      <div class="tk-btns">
+        <a class="tk-btn tk-btn--gold" id="tk-trade" href="#" target="_blank" rel="noopener">Trade</a>
+        <a class="tk-btn" id="tk-scan" href="terminal">Scan with Klieo</a>
+        <a class="tk-btn" id="tk-exp" href="#" target="_blank" rel="noopener">Explorer</a>
+      </div>
+    </div>
+
+    <section class="tk-stats" id="tk-stats">
+      <div><span>Market cap</span><b id="s-mcap">—</b></div>
+      <div><span>FDV</span><b id="s-fdv">—</b></div>
+      <div><span>Liquidity</span><b id="s-liq">—</b></div>
+      <div><span>Volume 24h</span><b id="s-vol">—</b></div>
+      <div><span>Holders</span><b id="s-holders">—</b></div>
+      <div><span>Txns 24h</span><b id="s-txns">—</b></div>
+      <div><span>Supply</span><b id="s-supply">—</b></div>
+      <div><span>Top 10 wallets</span><b id="s-top10">—</b></div>
+    </section>
+
+    <section class="tk-grid">
+      <div class="tk-card tk-chart">
+        <div class="tk-card-h"><h2>Chart</h2><span class="tk-live"><i></i>live</span></div>
+        <div class="tk-frame" id="tk-frame"><p class="tk-wait">Loading chart…</p></div>
+      </div>
+
+      <div class="tk-card tk-holders">
+        <div class="tk-card-h"><h2>Top holders</h2><span id="h-count" class="tk-sub"></span></div>
+        <ol id="h-list" class="tk-hl"><li class="tk-wait">Reading the chain…</li></ol>
+        <p class="tk-note">Holders are rebuilt from on-chain Transfer events. Changes per 5m: <span id="tx5"></span></p>
+      </div>
+    </section>
+
+    <p class="tk-foot">Market data: DexScreener · Holders: Robinhood Chain RPC · <span id="tk-upd"></span><br />Not financial advice.</p>
+  </main>
+
+  <script src="js/site-config.js"></script>
+  <script src="js/token.js"></script>
+</body>
+</html>
