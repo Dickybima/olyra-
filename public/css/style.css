@@ -649,5 +649,3 @@ code.inline { font-family: var(--f-mono); font-size: .85em; font-style: normal; 
 @media (max-width: 820px) { .chain-grid { grid-template-columns: repeat(2, 1fr); } .steps--row { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .chain-grid { grid-template-columns: 1fr; } .steps--row { grid-template-columns: 1fr; } }
 .footer-row a { color: var(--gold, #b08a43); text-decoration: none; } .footer-row a:hover { text-decoration: underline; }
-.nav-links a.nav-token { color: var(--gold); font-weight: 600; }
-.nav-links a.nav-token:hover { color: var(--gold-3); }
