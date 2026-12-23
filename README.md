@@ -80,7 +80,7 @@ docker run -p 8787:8787 --env-file .env -v klieo-data:/data klieo
 
 ## Brand
 
-- Logo: `public/assets/img/logo-klieo.svg`, a gold **K** sigil with an orbit ring and a circling dot. X profile assets are in `brand/x/`.
+- Logo: `public/assets/img/logo-klieo-face.webp`, the laurel-crowned muse portrait in a gold ring (favicon: `favicon.png`). The older gold **K** sigil remains at `logo-klieo.svg`. X profile assets are in `brand/x/`.
 - Favicon: `favicon.svg` (the K alone, legible at 16px).
 - Secondary emblem: the Kleio portrait medallion (`kleio-face.jpg`), used at large sizes only.
 
