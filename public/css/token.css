@@ -8,7 +8,7 @@ body.tk { overflow: auto; }
 .tk-head h1 small { font-family: var(--f-serif); font-style: italic; font-size: .55em; letter-spacing: 0; color: var(--sage-2); margin-left: 6px; }
 .tk-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; letter-spacing: .08em; color: var(--sage-2); }
 .tk-meta span { padding: 4px 10px; border: 1px solid rgba(217,189,124,.22); border-radius: 20px; }
-.tk-chain::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ccff00; margin-right: 7px; box-shadow: 0 0 8px #ccff00; }
+.tk-chain::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, #d9bd7c); margin-right: 7px; box-shadow: 0 0 8px var(--dot, #d9bd7c); }
 .tk-price { text-align: right; }
 .tk-price b { display: block; font-family: var(--f-mono); font-weight: 500; font-size: clamp(26px, 3.4vw, 38px); }
 .tk-chg { font-family: var(--f-mono); font-size: 15px; }

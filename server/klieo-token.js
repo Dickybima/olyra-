@@ -13,7 +13,8 @@ export const KLIEO_TOKEN = {
 const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const ZERO = "0x0000000000000000000000000000000000000000";
 const DEAD = new Set([ZERO, "0x000000000000000000000000000000000000dead"]);
-const CHUNK = 200_000;
+// eth_getLogs block range per request: Robinhood Chain RPC takes wide ranges, public Base/other RPCs ~50k.
+const CHUNK = Number(env.KLIEO_TOKEN_LOG_CHUNK || (KLIEO_TOKEN.chain === "robinhood" ? 200_000 : 50_000));
 
 // Holder ledger kept in memory and updated incrementally between requests.
 const ledger = { balances: new Map(), next: KLIEO_TOKEN.fromBlock, transfers: 0, firstTs: null };

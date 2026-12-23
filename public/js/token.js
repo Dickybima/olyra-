@@ -4,7 +4,8 @@
   var SITE = window.KLIEO_SITE || {};
   var API = (SITE.apiBase || "").replace(/\/$/, "");
   var $ = function (id) { return document.getElementById(id); };
-  var chartPair = null;
+  var chartPair = null, chartChain = "robinhood";
+  var DOT = { solana: "#9945FF", base: "#0052FF", bsc: "#F0B90B", arbitrum: "#28A0F0", optimism: "#FF0420", polygon: "#8247E5", robinhood: "#CCFF00", elysium: "#6fbf8a", starknet: "#EC796B" };
 
   function usd(n) {
     if (n == null || isNaN(n)) return "—";
@@ -42,7 +43,7 @@
   function chart(m) {
     if (!m || !m.pairAddress || chartPair === m.pairAddress) return;
     chartPair = m.pairAddress;
-    var src = "https://dexscreener.com/robinhood/" + m.pairAddress +
+    var src = "https://dexscreener.com/" + chartChain + "/" + m.pairAddress +
       "?embed=1&loadChartSettings=0&trades=0&tabs=0&info=0&chartLeftToolbar=0&chartTheme=dark&theme=dark&chartStyle=1&chartType=usd&interval=5";
     $("tk-frame").innerHTML = '<iframe title="$KLIEO chart" loading="lazy" src="' + src + '"></iframe>';
   }
@@ -52,6 +53,9 @@
     $("tk-sym").textContent = "$" + t.symbol;
     $("tk-name").textContent = t.name;
     $("tk-chain").textContent = t.chainName;
+    chartChain = t.chain;
+    $("tk-chain").style.setProperty("--dot", DOT[t.chain] || "#d9bd7c");
+    $("tk-src").textContent = t.chainName;
     $("tk-ca").textContent = t.address;
     $("tk-exp").href = t.explorer;
     $("tk-scan").href = "terminal?ca=" + t.address;
